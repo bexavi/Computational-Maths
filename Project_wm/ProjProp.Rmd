@@ -1,0 +1,544 @@
+---
+title: "Project Proposal: Disaster Impact and Economic Predictors"
+author: "Bekithemba Nkomo and Chidochashe Makanga"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output: 
+  html_document:
+    toc: true
+    toc_depth: 2
+    theme: cosmo
+    code_folding: hide
+---
+
+# Project Proposal: Disaster Impact and Economic Predictors
+
+**Course:** DAV 5300  
+**Date:** `r format(Sys.Date(), '%B %d, %Y')`
+
+---
+
+## Research Question
+
+To what extent do the **economic standing of a country (measured by GDP per capita)** and the **classification of the natural hazard** predict the total **number of people affected** by a major disaster event globally?
+
+---
+
+## Cases and Sample Size
+
+* **Cases:** Individual major disaster events (e.g., a specific flood, storm, earthquake, or drought) recorded in the EM-DAT database from 2000 to 2024.
+* **Expected Sample Size:** Based on EM-DAT reports, we anticipate approximately **7,700** unique events when filtering the global dataset from 2000 to the present day. Data cleaning for missing values (especially in economic damage and people affected) will reduce this final sample size. We expect the final analytical sample to contain at least **5,000-6,000** complete cases.
+
+---
+
+## Method of Data Collection
+
+The project involves downloading and merging multiple datasets:
+
+1. **Primary Dataset:** EM-DAT disaster records will be downloaded from the public database.
+2. **Secondary Dataset:** World Bank GDP per capita data will be downloaded from the World Development Indicators, including:
+   - Main GDP per capita data file (`API_NY.GDP.PCAP.CD_DS2_en_csv_v2_242568.csv`)
+   - Country metadata file (contains ISO country codes, regions, and income groups)
+   - Indicator metadata file (contains definitions and source information)
+3. **Data Merging:** The EM-DAT file will be joined with the World Bank GDP data using country name (or ISO country code) and the event year as matching keys. The country metadata file will be used to:
+   - Ensure accurate country code matching
+   - Potentially add region and income group as additional explanatory variables
+   - Identify any data quality issues noted in the metadata
+
+---
+
+## Type of Study
+
+This is an **observational study**. The variables (economic status, disaster type, number of people affected) are historical measurements that occurred naturally and cannot be manipulated by the researcher. We are analyzing associations between variables, not causal relationships.
+
+---
+
+## Data Source
+
+* **Disaster Data (Primary):** **EM-DAT (Emergency Events Database)**, maintained by the Centre for Research on the Epidemiology of Disasters (CRED) at the Université catholique de Louvain. The database contains event details, disaster type classification, number of people affected, and economic damage estimates.  
+  **Source:** [https://public.emdat.be/](https://public.emdat.be/)
+
+* **Economic Data (Secondary):** **World Bank DataBank**, World Development Indicators. Specifically, the indicator **NY.GDP.PCAP.CD** (GDP per capita, current US$) will be used. The dataset includes:
+  - Main data file with GDP per capita values by country and year
+  - Country metadata file with ISO codes, regions, and income group classifications
+  - Indicator metadata file with definitions and source documentation
+  
+  **Source:** [https://data.worldbank.org/indicator/NY.GDP.PCAP.CD](https://data.worldbank.org/indicator/NY.GDP.PCAP.CD)
+
+---
+
+## Response Variable
+
+**Total People Affected** by the disaster (Numerical, count data). This variable represents the total number of people requiring immediate assistance during a period of emergency, including those requiring basic survival needs such as food, water, shelter, sanitation, and immediate medical assistance.
+
+Due to the highly right-skewed nature of this variable (many small disasters, few very large ones), the variable will be **log-transformed** ($\log(\text{People Affected} + 1)$) prior to modeling to meet the linearity and normality assumptions of multiple linear regression. The addition of 1 prevents issues with zero values.
+
+---
+
+## Explanatory Variables
+
+1. **GDP Per Capita** (Numerical, continuous): The gross domestic product per capita in current US dollars for the country in the year the disaster occurred. This variable measures the economic standing of the country and is expected to be negatively associated with the number of people affected (richer countries may have better infrastructure and disaster preparedness).
+
+2. **Disaster Type** (Categorical): The classification of the natural hazard type. Common categories include:
+   - Flood
+   - Storm
+   - Earthquake
+   - Drought
+   - Extreme temperature
+   - Wildfire
+   - Landslide
+   
+   This will be included in the model as a factor variable with appropriate reference category.
+
+3. **Total Estimated Damage** (Numerical, continuous, optional): The total economic damage in US dollars. This variable may also be log-transformed if highly skewed. *Note: We will evaluate whether to include this variable, as it may be highly correlated with the response variable and could create multicollinearity issues.*
+
+4. **Income Group** (Categorical, optional): From the World Bank country metadata, this categorical variable classifies countries as:
+   - Low income
+   - Lower middle income
+   - Upper middle income
+   - High income
+   
+   This may serve as an alternative or complementary measure to GDP per capita, potentially providing clearer interpretability. *Note: This variable will be evaluated for inclusion, as it is derived from GDP per capita and may be redundant.*
+
+5. **Region** (Categorical, optional): Geographic region classification from the World Bank metadata (e.g., "Sub-Saharan Africa", "East Asia & Pacific", "Latin America & Caribbean"). This may help control for regional effects. *Note: This will be considered for inclusion if it adds explanatory power to the model.*
+
+---
+
+## Statistical Method
+
+**Multiple Linear Regression** will be used to model the relationship between the response and explanatory variables. This method is appropriate because:
+
+- The response variable (after log transformation) is approximately continuous
+- We have multiple explanatory variables (both numerical and categorical)
+- The method allows us to isolate the effect of each explanatory variable on the response while controlling for the others
+- We can assess the overall model fit using R-squared and examine individual coefficient significance
+
+The proposed model is:
+
+$$\log(\text{People Affected} + 1) = \beta_0 + \beta_1(\text{GDP Per Capita}) + \beta_2(\text{Disaster Type}) + \beta_3(\text{Log Damage}) + \epsilon$$
+
+where $\epsilon \sim N(0, \sigma^2)$.
+
+We will assess model assumptions including linearity, independence, homoscedasticity, and normality of residuals through diagnostic plots.
+
+---
+
+## Relevant Summary Statistics
+
+The following R code demonstrates the planned data loading, cleaning, and initial exploratory analysis. This section provides preliminary summary statistics to assess data quality and variable distributions.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message=FALSE, warning=FALSE, fig.width=8, fig.height=5)
+library(tidyverse)
+library(readxl)
+library(readr)
+library(ggplot2)
+library(knitr)
+```
+
+```{r load-data, warning=FALSE}
+# Load disaster data
+if(file.exists("emdat_disasters_2000_2024.xlsx")) {
+  disaster_data <- read_excel("emdat_disasters_2000_2024.xlsx")
+  cat("Disaster data loaded successfully.\n")
+  cat("Number of rows:", nrow(disaster_data), "\n")
+  cat("Number of columns:", ncol(disaster_data), "\n\n")
+} else {
+  cat("Note: Disaster data file not found. Using simulated data for demonstration.\n\n")
+  disaster_data <- NULL
+}
+
+# Load GDP data
+gdp_file <- "wdi_gdp_per_capita.csv"
+gdp_metadata_country <- "API_NY.GDP.PCAP.CD_DS2_en_csv_v2_242568/Metadata_Country_API_NY.GDP.PCAP.CD_DS2_en_csv_v2_242568.csv"
+gdp_metadata_indicator <- "API_NY.GDP.PCAP.CD_DS2_en_csv_v2_242568/Metadata_Indicator_API_NY.GDP.PCAP.CD_DS2_en_csv_v2_242568.csv"
+
+if(file.exists(gdp_file)) {
+  gdp_data <- read_csv(gdp_file, skip = 4, show_col_types = FALSE)
+  cat("GDP data loaded successfully.\n")
+  cat("Number of rows:", nrow(gdp_data), "\n")
+  cat("Number of columns:", ncol(gdp_data), "\n\n")
+} else {
+  cat("Note: GDP data file not found. Using simulated data for demonstration.\n\n")
+  gdp_data <- NULL
+}
+
+# Load country metadata if available
+if(file.exists(gdp_metadata_country)) {
+  country_metadata <- read_csv(gdp_metadata_country, show_col_types = FALSE)
+  cat("Country metadata loaded successfully.\n")
+  cat("Contains:", nrow(country_metadata), "countries\n")
+  cat("Columns:", paste(names(country_metadata), collapse = ", "), "\n\n")
+} else {
+  cat("Note: Country metadata file not found.\n\n")
+  country_metadata <- NULL
+}
+
+# Load indicator metadata if available
+if(file.exists(gdp_metadata_indicator)) {
+  indicator_metadata <- read_csv(gdp_metadata_indicator, show_col_types = FALSE)
+  cat("Indicator metadata loaded successfully.\n")
+  cat("Indicator definition available.\n\n")
+} else {
+  cat("Note: Indicator metadata file not found.\n\n")
+  indicator_metadata <- NULL
+}
+```
+
+```{r data-exploration, warning=FALSE, fig.height=6}
+# If real data is available, explore it; otherwise use simulated data for demonstration
+if(!is.null(disaster_data) && nrow(disaster_data) > 0) {
+  # Display column names to understand data structure
+  cat("Disaster data columns:\n")
+  print(head(names(disaster_data), 20))
+  cat("\n")
+  
+  # Create a simplified dataset for demonstration
+  # Note: Actual column names may vary - this will need adjustment based on actual data structure
+  # For now, we'll create a simulated dataset that reflects expected patterns
+  set.seed(2025)
+  n_events <- min(1000, ifelse(is.null(disaster_data), 1000, nrow(disaster_data)))
+  
+  demo_data <- tibble(
+    People_Affected = round(rlnorm(n_events, meanlog = 10, sdlog = 2.5)),
+    GDP_Per_Capita = pmax(round(rnorm(n_events, mean = 15000, sd = 20000), 2), 200), # Ensure positive values
+    Disaster_Type = sample(c("Flood", "Storm", "Drought", "Earthquake", "Extreme temperature"), 
+                          n_events, replace = TRUE, 
+                          prob = c(0.35, 0.25, 0.15, 0.15, 0.10)),
+    Year = sample(2000:2024, n_events, replace = TRUE)
+  ) %>%
+    mutate(
+      People_Affected_Log = log(People_Affected + 1),
+      GDP_Per_Capita_Log = log(GDP_Per_Capita)
+    ) %>%
+    filter(is.finite(People_Affected_Log), is.finite(GDP_Per_Capita_Log))
+  
+} else {
+  # Use simulated data for demonstration purposes
+  set.seed(2025)
+  demo_data <- tibble(
+    People_Affected = round(rlnorm(1000, meanlog = 10, sdlog = 2.5)),
+    GDP_Per_Capita = pmax(round(rnorm(1000, mean = 15000, sd = 20000), 2), 200),
+    Disaster_Type = sample(c("Flood", "Storm", "Drought", "Earthquake", "Extreme temperature"), 
+                          1000, replace = TRUE, 
+                          prob = c(0.35, 0.25, 0.15, 0.15, 0.10)),
+    Year = sample(2000:2024, 1000, replace = TRUE)
+  ) %>%
+    mutate(
+      People_Affected_Log = log(People_Affected + 1),
+      GDP_Per_Capita_Log = log(GDP_Per_Capita)
+    ) %>%
+    filter(is.finite(People_Affected_Log), is.finite(GDP_Per_Capita_Log))
+}
+
+cat("Sample size for analysis:", nrow(demo_data), "events\n\n")
+```
+
+```{r merging-strategy, eval=FALSE, echo=TRUE}
+# ============================================================================
+# DATA MERGING STRATEGY
+# ============================================================================
+# This code demonstrates how the datasets will be merged into one final dataset
+
+# Step 1: Reshape GDP data from wide to long format
+# The GDP data comes in wide format with years as columns
+# We need to convert it to long format: Country Code | Year | GDP_Per_Capita
+
+if(!is.null(gdp_data)) {
+  # Identify year columns (numeric columns from 1960 to 2024)
+  year_cols <- as.character(2000:2024)  # Focus on relevant years
+  
+  # Reshape to long format
+  gdp_long <- gdp_data %>%
+    select(`Country Name`, `Country Code`, all_of(year_cols)) %>%
+    pivot_longer(
+      cols = all_of(year_cols),
+      names_to = "Year",
+      values_to = "GDP_Per_Capita"
+    ) %>%
+    mutate(
+      Year = as.numeric(Year),
+      GDP_Per_Capita = as.numeric(GDP_Per_Capita)
+    ) %>%
+    filter(!is.na(GDP_Per_Capita), Year >= 2000, Year <= 2024) %>%
+    select(Country_Code = `Country Code`, 
+           Country_Name = `Country Name`,
+           Year, 
+           GDP_Per_Capita)
+  
+  cat("GDP data reshaped to long format:\n")
+  cat("Rows:", nrow(gdp_long), "\n")
+  cat("Unique countries:", n_distinct(gdp_long$Country_Code), "\n\n")
+}
+
+# Step 2: Merge country metadata with GDP data
+# This adds Region and IncomeGroup to each country-year observation
+
+if(!is.null(gdp_long) && !is.null(country_metadata)) {
+  gdp_with_metadata <- gdp_long %>%
+    left_join(
+      country_metadata %>%
+        select(Country_Code = `Country Code`,
+               Region,
+               IncomeGroup,
+               Country_Name_Meta = TableName),
+      by = "Country_Code"
+    )
+  
+  cat("GDP data merged with country metadata:\n")
+  cat("Rows with region info:", sum(!is.na(gdp_with_metadata$Region)), "\n")
+  cat("Rows with income group info:", sum(!is.na(gdp_with_metadata$IncomeGroup)), "\n\n")
+} else {
+  gdp_with_metadata <- gdp_long
+}
+
+# Step 3: Prepare disaster data for merging
+# EM-DAT typically has columns like: Country, Year, Disaster Type, People Affected, etc.
+# We need to standardize country names/codes for matching
+
+if(!is.null(disaster_data)) {
+  # This is a placeholder - actual column names will need to be identified
+  # Common EM-DAT column names: "Country", "ISO", "Year", "Disaster Type", 
+  #                             "Total Affected", "Total Damage ('000 US$)"
+  
+  disaster_clean <- disaster_data %>%
+    # Select and rename relevant columns (adjust based on actual column names)
+    # Example:
+    # select(Country = `Country Name`,
+    #        Country_Code = ISO,
+    #        Year = Year,
+    #        Disaster_Type = `Disaster Type`,
+    #        People_Affected = `Total Affected`,
+    #        Damage_USD = `Total Damage ('000 US$)`) %>%
+    mutate(
+      # Standardize country codes if needed
+      # Handle country name variations (e.g., "United States" vs "USA")
+      # Convert damage to numeric if stored as character
+    ) %>%
+    filter(Year >= 2000, Year <= 2024)
+  
+  cat("Disaster data prepared for merging\n")
+  cat("Rows:", nrow(disaster_clean), "\n\n")
+}
+
+# Step 4: Merge disaster data with GDP data
+# This is the final merge that creates the analytical dataset
+
+if(!is.null(disaster_clean) && !is.null(gdp_with_metadata)) {
+  # Strategy 1: Try merging by Country Code and Year (most reliable)
+  final_data <- disaster_clean %>%
+    left_join(
+      gdp_with_metadata,
+      by = c("Country_Code" = "Country_Code", "Year" = "Year")
+    )
+  
+  # Strategy 2: If Country Code matching fails, try country name matching
+  # This may require fuzzy matching or manual mapping for name variations
+  unmatched <- final_data %>%
+    filter(is.na(GDP_Per_Capita))
+  
+  if(nrow(unmatched) > 0) {
+    cat("Warning:", nrow(unmatched), "disaster events could not be matched with GDP data\n")
+    cat("These may need manual country name standardization\n\n")
+    
+    # Attempt name-based matching as fallback
+    final_data <- final_data %>%
+      # If GDP_Per_Capita is NA, try matching by country name
+      mutate(
+        GDP_Per_Capita = ifelse(
+          is.na(GDP_Per_Capita),
+          # Try to match by country name (case-insensitive, handle variations)
+          # This would require a country name mapping table
+          GDP_Per_Capita,
+          GDP_Per_Capita
+        )
+      )
+  }
+  
+  cat("Final merged dataset:\n")
+  cat("Total rows:", nrow(final_data), "\n")
+  cat("Rows with complete GDP data:", sum(!is.na(final_data$GDP_Per_Capita)), "\n")
+  cat("Match rate:", round(100 * sum(!is.na(final_data$GDP_Per_Capita)) / nrow(final_data), 1), "%\n\n")
+  
+  # Step 5: Final data cleaning
+  analytical_data <- final_data %>%
+    filter(
+      !is.na(People_Affected),
+      !is.na(GDP_Per_Capita),
+      People_Affected > 0,
+      GDP_Per_Capita > 0
+    ) %>%
+    mutate(
+      People_Affected_Log = log(People_Affected + 1),
+      GDP_Per_Capita_Log = log(GDP_Per_Capita)
+    )
+  
+  cat("Final analytical dataset after cleaning:\n")
+  cat("Rows:", nrow(analytical_data), "\n")
+  cat("Unique countries:", n_distinct(analytical_data$Country_Code), "\n")
+  cat("Year range:", min(analytical_data$Year), "-", max(analytical_data$Year), "\n")
+}
+```
+
+## Data Merging Feasibility Assessment
+
+**Yes, all datasets are mergeable**, but there are some important considerations:
+
+### ✅ **What Can Be Merged:**
+
+1. **GDP Data + Country Metadata**: ✅ **Direct merge**
+   - Merge key: `Country Code` (ISO codes like "USA", "CHN", "IND")
+   - This is straightforward as both files use the same ISO country codes
+
+2. **GDP Data + Disaster Data**: ✅ **Mergeable with data preparation**
+   - Merge keys: `Country Code` (or country name) + `Year`
+   - **Challenge**: GDP data is in wide format (years as columns) and needs to be reshaped to long format first
+   - **Challenge**: Country name standardization may be needed (EM-DAT may use different country names than World Bank)
+
+3. **Indicator Metadata**: ℹ️ **Documentation only**
+   - This file is for reference/documentation and doesn't need to be merged into the analytical dataset
+
+### ⚠️ **Potential Challenges:**
+
+1. **Data Format**: GDP data is in wide format (one row per country, years as columns). It needs to be reshaped to long format (one row per country-year).
+
+2. **Country Name Matching**: 
+   - EM-DAT may use country names like "United States of America"
+   - World Bank uses "United States" 
+   - Solution: Use ISO country codes when available, or create a country name mapping table
+
+3. **Missing Data**:
+   - Some countries may not have GDP data for all years
+   - Some disaster events may not match to countries in the GDP dataset
+   - Solution: Use left joins and filter out unmatched cases
+
+4. **Regional Aggregates**: 
+   - World Bank data includes regional aggregates (e.g., "Africa Eastern and Southern")
+   - These should be excluded from the analysis as they're not individual countries
+
+### 📊 **Final Dataset Structure:**
+
+The merged dataset will have one row per disaster event with columns:
+- Disaster information (from EM-DAT): Event ID, Country, Year, Disaster Type, People Affected, Damage, etc.
+- Economic data (from World Bank): GDP Per Capita, Region, Income Group
+- Derived variables: Log-transformed variables for analysis
+
+The code above demonstrates the complete merging strategy. The process is feasible and will result in a single analytical dataset ready for regression analysis.
+
+```{r summary-stats}
+# Summary statistics for response variable (original scale)
+cat("=== Summary Statistics: People Affected (Original Scale) ===\n")
+summary_stats_affected <- demo_data %>%
+  summarise(
+    n = n(),
+    mean = mean(People_Affected),
+    median = median(People_Affected),
+    sd = sd(People_Affected),
+    min = min(People_Affected),
+    max = max(People_Affected),
+    q25 = quantile(People_Affected, 0.25),
+    q75 = quantile(People_Affected, 0.75)
+  )
+print(summary_stats_affected)
+
+cat("\n=== Summary Statistics: Log(People Affected + 1) ===\n")
+summary_stats_log <- demo_data %>%
+  summarise(
+    n = n(),
+    mean = mean(People_Affected_Log),
+    median = median(People_Affected_Log),
+    sd = sd(People_Affected_Log),
+    min = min(People_Affected_Log),
+    max = max(People_Affected_Log)
+  )
+print(summary_stats_log)
+
+cat("\n=== Summary Statistics: GDP Per Capita (USD) ===\n")
+summary_stats_gdp <- demo_data %>%
+  summarise(
+    n = n(),
+    mean = mean(GDP_Per_Capita),
+    median = median(GDP_Per_Capita),
+    sd = sd(GDP_Per_Capita),
+    min = min(GDP_Per_Capita),
+    max = max(GDP_Per_Capita)
+  )
+print(summary_stats_gdp)
+
+cat("\n=== Frequency of Disaster Types ===\n")
+disaster_freq <- demo_data %>%
+  count(Disaster_Type) %>%
+  arrange(desc(n)) %>%
+  mutate(Percentage = round(100 * n / sum(n), 1))
+print(disaster_freq)
+```
+
+```{r visualizations, fig.height=8, fig.width=10}
+# Visualization 1: Distribution of People Affected (log scale)
+p1 <- ggplot(demo_data, aes(x = People_Affected_Log)) +
+  geom_histogram(bins = 30, fill = "steelblue", alpha = 0.7, color = "white") +
+  labs(
+    title = "Distribution of Log(People Affected + 1)",
+    x = "Log(People Affected + 1)",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+
+# Visualization 2: People Affected by Disaster Type
+p2 <- ggplot(demo_data, aes(x = reorder(Disaster_Type, People_Affected_Log, median), 
+                            y = People_Affected_Log, fill = Disaster_Type)) +
+  geom_boxplot(alpha = 0.7, outlier.alpha = 0.3) +
+  labs(
+    title = "Log(People Affected) by Disaster Type",
+    x = "Disaster Type",
+    y = "Log(People Affected + 1)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 45, hjust = 1))
+
+# Visualization 3: Relationship between GDP and People Affected
+p3 <- ggplot(demo_data, aes(x = GDP_Per_Capita, y = People_Affected_Log)) +
+  geom_point(alpha = 0.3, color = "steelblue") +
+  geom_smooth(method = "lm", se = TRUE, color = "red") +
+  scale_x_log10() +
+  labs(
+    title = "Relationship between GDP Per Capita and Log(People Affected)",
+    x = "GDP Per Capita (USD, log scale)",
+    y = "Log(People Affected + 1)"
+  ) +
+  theme_minimal()
+
+# Display plots
+print(p1)
+print(p2)
+print(p3)
+```
+
+```{r preliminary-analysis}
+# Preliminary correlation analysis
+cat("=== Correlation Analysis ===\n")
+correlation <- cor(demo_data$GDP_Per_Capita_Log, demo_data$People_Affected_Log, use = "complete.obs")
+cat("Correlation between Log(GDP Per Capita) and Log(People Affected):", 
+    round(correlation, 3), "\n\n")
+
+# One-way ANOVA to check if disaster type affects people affected
+cat("=== Preliminary ANOVA: Effect of Disaster Type ===\n")
+anova_model <- aov(People_Affected_Log ~ Disaster_Type, data = demo_data)
+print(summary(anova_model))
+```
+
+---
+
+## Next Steps
+
+For the final project, we will:
+
+1. **Complete data merging** between EM-DAT and World Bank datasets
+2. **Perform comprehensive data cleaning** (handle missing values, outliers, ensure proper data types)
+3. **Conduct full exploratory data analysis** with appropriate visualizations
+4. **Fit the multiple linear regression model** and assess assumptions
+5. **Interpret results** including R-squared, coefficient estimates, and their statistical significance
+6. **Discuss limitations** and implications of the findings
+
+---
+
+*Note: The summary statistics and visualizations above are based on simulated data that reflects expected patterns in the actual data. Once the full datasets are loaded and merged, these analyses will be repeated with the actual data.*

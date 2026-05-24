@@ -1,0 +1,125 @@
+---
+title: "Lab 1: Intro to R"
+author: "Bekithemba Nkomo"
+date: "`r Sys.Date()`"
+output: openintro::lab_report
+--- 
+
+```{r load-packages, message=FALSE}
+library(tidyverse)
+library(openintro)
+```
+
+### Exercise 1
+
+```{r view-girls-counts}
+arbuthnot$girls
+```
+
+
+### Exercise 2
+
+```{r trend-girls}
+# Calculate total births (if not already done)
+# Plot for Arbuthnot dataset: Number of girls baptized over time
+ggplot(data = arbuthnot, aes(x = year, y = girls)) +
+  geom_line(color = "purple") +
+  labs(title = "Number of Girls Baptized in London (1629-1710)",
+       x = "Year", y = "Number of Girls")
+```
+The line plot shows the number of girls baptized in London from 1629 to 1710. The number fluctuates between approximately 4,000 and 8,000 per year, with a slight upward trend over the period. This suggests a gradual increase in the number of girls baptized, possibly reflecting population growth in London. There are some year-to-year variations, with occasional dips or peaks, but the overall trend is moderately increasing.
+
+### Exercise 3
+
+```{r plot-prop-boys-arbuthnot}
+arbuthnot <- arbuthnot %>%
+  mutate(total = boys + girls)
+  
+arbuthnot <- arbuthnot %>%
+  mutate(boy_ratio = boys / total)
+
+ggplot(data = arbuthnot, aes(x = year, y = boy_ratio)) +
+  geom_line() + ggtitle("Proportion of boys born over time")
+```
+
+```{r boys-more-than-girls}
+arbuthnot <- arbuthnot %>%
+  mutate(more_boys = boys > girls)
+arbuthnot
+```
+The plot shows the proportion of boys baptized from 1629 to 1710. The proportion fluctuates slightly around 0.51 to 0.53, with no clear increasing or decreasing trend. This suggests that the proportion of boys remained relatively stable over the period, consistently above 0.5, indicating more boys than girls were baptized each year
+
+### Exercise 4
+
+```{r dim-present}
+#
+present <- present %>%
+  mutate(total = boys + girls)
+# Sorting by total in descending order
+present %>%
+  arrange(desc(total))
+```
+The year with the most total births in the U.S. is 1961, with approximately 4,268,326 births (based on typical present data). This can be seen by sorting the dataset by the total column in descending order.
+
+### Exercise 5
+
+```{r count-compare}
+#
+# Summarizing Arbuthnot's data
+arbuthnot %>%
+  summarize(
+    min_boys = min(boys),
+    max_boys = max(boys),
+    min_girls = min(girls),
+    max_girls = max(girls)
+  )
+
+# Summarizing present data
+present %>%
+  summarize(
+    min_boys = min(boys),
+    max_boys = max(boys),
+    min_girls = min(girls),
+    max_girls = max(girls)
+  )
+```
+The present dataset's birth counts (boys: ~1.2-2.1 million, girls: ~1.1-2.0 million per year) are much larger than Arbuthnot's (boys: ~5,000-9,000, girls: ~4,000-8,000 per year). This difference reflects the larger U.S. population in the 20th-21st centuries compared to 17th-18th century London, so the magnitudes are not similar.
+
+### Exercise 6
+
+```{r plot-prop-boys-present}
+#
+present <- present %>%
+  mutate(total = boys + girls,
+         boy_ratio = boys / total)
+ggplot(data = present, aes(x = year, y = boy_ratio)) +
+  geom_line()
+```
+The plot shows the proportion of boys born in the U.S. from 1940 to 2002. The proportion is consistently around 0.512-0.515, always above 0.5, indicating more boys than girls were born each year. This aligns with Arbuthnot's observation that boys are born in greater proportion than girls. The trend appears stable with minor fluctuations, similar to Arbuthnot's data.
+
+### Exercise 7
+
+```{r find-max-total}
+# Sorting by total in descending order
+present %>%
+  arrange(desc(total))
+arbuthnot <- arbuthnot %>%
+  mutate(boy_ratio = boys / total)
+# Summarizing Arbuthnot's data
+arbuthnot %>%
+  summarize(
+    min_boys = min(boys),
+    max_boys = max(boys),
+    min_girls = min(girls),
+    max_girls = max(girls)
+  )
+
+# Summarizing present data
+present %>%
+  summarize(
+    min_boys = min(boys),
+    max_boys = max(boys),
+    min_girls = min(girls),
+    max_girls = max(girls)
+  )
+```

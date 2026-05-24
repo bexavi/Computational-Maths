@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{geometry}
+\usepackage{float} 
+\usepackage{array} 
+
+\title{DAV5300 - Computational Math and Statistics\\ Homework 9: Logistic Regression }
+\author{Bekithemba Nkomo}
+\date{}
+\begin{document}
+
+\maketitle
+
+\section{Challenger Disaster, Part I}
+
+On January 28, 1986, a routine launch was anticipated for the
+Challenger space shuttle. Seventy-three seconds into the flight, disaster happened: the shuttle broke apart, killing all seven crew members on board. An investigation into the cause of the disaster focused on a critical seal called an O-ring, and it is believed that damage to these O-rings during a shuttle launch may be related to the ambient temperature during the launch. The table below summarizes observational data on O-rings for 23 shuttle missions, where the mission order is based on the temperature at the time of the launch. Temp gives the temperature in Fahrenheit, Damaged represents the number of damaged O-rings, and Undamaged represents the number of O-rings that were not damaged.
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{sht.png}
+    \caption{ O-ring damage data by shuttle mission and temperature.}
+    \label{sht:Shuttle mission}
+\end{figure}
+
+(a) Each column of the table above represents a different shuttle mission. Examine these data and describe what you observe with respect to the relationship between temperatures and damaged O-rings.
+\\
+\\
+Answer:
+\\
+\\
+Relationship between temperatures and damaged O-rings:
+\\
+\\
+The data consist of observations from 23 shuttle missions, ordered by increasing launch temperature. Each mission reports the number of damaged and undamaged O-rings, with a total of 6 O-rings per mission in most cases.
+\\
+\\
+The following table reproduces the data for clarity:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cccc}
+\toprule
+Shuttle Mission & Temperature (F) & Damaged & Undamaged \\
+\midrule
+1 & 53 & 5 & 1 \\
+2 & 57 & 1 & 5 \\
+3 & 58 & 1 & 5 \\
+4 & 63 & 1 & 5 \\
+5 & 66 & 0 & 6 \\
+6 & 67 & 0 & 6 \\
+7 & 67 & 0 & 6 \\
+8 & 67 & 0 & 6 \\
+9 & 68 & 0 & 6 \\
+10 & 69 & 0 & 6 \\
+11 & 70 & 1 & 5 \\
+12 & 70 & 0 & 6 \\
+13 & 70 & 1 & 5 \\
+14 & 70 & 0 & 6 \\
+15 & 72 & 0 & 6 \\
+16 & 73 & 0 & 6 \\
+17 & 75 & 0 & 6 \\
+18 & 75 & 1 & 5 \\
+19 & 76 & 0 & 6 \\
+20 & 76 & 0 & 6 \\
+21 & 78 & 0 & 6 \\
+22 & 79 & 0 & 6 \\
+23 & 81 & 0 & 6 \\
+\bottomrule
+\end{tabular}
+\caption{O-ring damage data by shuttle mission and temperature.}
+\end{table}
+
+Examining the data, a clear pattern emerges: damaged O-rings are more prevalent at lower temperatures. At the lowest temperature of 53°F (Mission 1), 5 out of 6 O-rings were damaged with proportion $\approx 0.833$. At 57°F and 58°F (Missions 2 and 3), 1 out of 6 were damaged with proportion $\approx 0.167$. As temperatures increase to 63°F (Mission 4), the proportion remains at 1/6, but from 66°F to 70°F (Missions 5 up to 14), damage is rare, with only isolated instances (3 damaged out of $\sim$60 O-rings, proportion $\approx 0.05$). At higher temperatures 72°F--81°F, Missions 15--23, only 1 damaged O-ring occurred out of $\sim$54 with proportion $\approx 0.019$. Overall, the proportion of damaged O-rings decreases as temperature increases, suggesting a negative relationship between temperature and O-ring damage.
+\\
+\\
+(b) Failures have been coded as 1 for a damaged O-ring and 0 for an undamaged O-ring, and a logistic regression model was fit to these data. A summary of this model is given below. Describe the key components of this summary table in words.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+ & Estimate & Std. Error & z value & Pr($>|z|$) \\
+\midrule
+(Intercept) & 11.6630 & 3.2963 & 3.54 & 0.0004 \\
+Temperature & -0.2162 & 0.0532 & -4.07 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\caption{Summary of logistic regression model.}
+\end{table}
+
+Answer:
+\\
+\\
+A logistic regression model was fit to the data, treating each O-ring as an independent observation (coded as $Y=1$ for damaged, $Y=0$ for undamaged) with temperature as the predictor. The summary provides the following key components:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+ & Estimate & Std. Error & z value & Pr($>|z|$) \\
+\midrule
+(Intercept) & 11.6630 & 3.2963 & 3.54 & 0.0004 \\
+Temperature & -0.2162 & 0.0532 & -4.07 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\caption{Summary of logistic regression model.}
+\end{table}
+
+The \emph{intercept} (11.6630) is the estimated log-odds of O-ring damage when temperature is 0°F. The large positive value indicates very high odds of damage at extremely low temperatures. Its standard error (3.2963) measures the variability of this estimate, and the z-value (estimate divided by standard error, 3.54) tests whether the intercept is significantly different from zero. The p-value (0.0004) is the probability of observing such an extreme z-value under the null hypothesis of no effect, which is very small, indicating strong evidence against the null.
+\\
+\\
+The \emph{slope} coefficient for temperature (-0.2162) represents the change in log-odds of damage for each 1°F increase in temperature. The negative sign suggests that higher temperatures decrease the log-odds (and thus the odds and probability) of damage. The standard error (0.0532) is small relative to the estimate, leading to a large |z-value| (4.07), and the p-value (0.0000) confirms high statistical significance, meaning temperature is a strong predictor of damage.
+\\
+\\
+(c) Write out the logistic model using the point estimates of the model parameters.
+\\
+\\
+Answer:
+\\
+\\
+The fitted logistic regression model is:
+\[
+\log\left(\frac{\hat{p}}{1 - \hat{p}}\right) = 11.6630 - 0.2162 \times \text{Temperature},
+\]
+where $\hat{p}$ is the estimated probability of O-ring damage.
+\\
+\\
+(d) Based on the model, do you think concerns regarding O-rings are justified? Explain.
+\\
+\\
+Answer:
+\\
+\\
+Yes, the concerns regarding O-rings are justified. The model shows a highly significant negative association between temperature and the probability of damage (slope p-value essentially 0), indicating that lower temperatures substantially increase the risk. For context, the Challenger launched at approximately 31°F, far below the lowest observed temperature of 53°F in the data. Extrapolating the model to 31°F yields $\hat{p} \approx 0.999$ (near-certain damage), underscoring the extreme risk at such cold conditions.
+
+\newpage
+
+\section{Challenger Disaster, Part II}
+Exercise above introduced us to O-rings that were identified as a plausible explanation for the breakup of the Challenger space shuttle 73 seconds into takeoff in 1986. The investigation found that the ambient temperature at the time of the shuttle launch was closely related to the damage of O-rings, which are a critical component of the shuttle. See this earlier exercise if you would like to browse the original data.
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{oplt.png}
+    \caption{ O-ring damage data by shuttle mission and temperature.}
+    \label{oplt:Shuttle mission}
+\end{figure}
+
+(a) The data provided in the previous exercise are shown in the plot. The logistic model fit to these data
+may be written as:
+\[
+\log\left(\frac{\hat{p}}{1 - \hat{p}}\right) = 11.6630 - 0.2162 \times \text{Temperature},
+\]
+where $\hat{p}$ is the model-estimated probability that an O-ring will become damaged. Use the model to calculate the probability that an O-ring will become damaged at each of the following ambient temperatures: 51, 53, and 55 degrees Fahrenheit. The model-estimated probabilities for several additional ambient temperatures are provided below, where subscripts indicate the temperature:
+\[
+\hat{p}_{57} = 0.341, \quad \hat{p}_{59} = 0.251, \quad \hat{p}_{61} = 0.179, \quad \hat{p}_{63} = 0.124,
+\]
+\[
+\hat{p}_{65} = 0.084, \quad \hat{p}_{67} = 0.056, \quad \hat{p}_{69} = 0.037, \quad \hat{p}_{71} = 0.024.
+\]
+Answer:
+\\
+\\
+ Model-estimated probabilities
+\\
+\\
+Using the fitted model:
+\[
+\log\left(\frac{\hat{p}}{1 - \hat{p}}\right) = 11.6630 - 0.2162 \times \text{Temperature},
+\]
+the estimated probabilities at the requested temperatures are calculated step-by-step in the table below.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Temperature ($T$) & Log-Odds & Odds & Probability ($\hat{p}$) \\
+\midrule
+$51^\circ$F & $11.6630 - 0.2162 \times 51 \approx 0.6368$ & $e^{0.6368} \approx 1.8904$ & $\frac{1.8904}{1 + 1.8904} \approx 0.654$ \\
+$53^\circ$F & $11.6630 - 0.2162 \times 53 \approx 0.2044$ & $e^{0.2044} \approx 1.2268$ & $\frac{1.2268}{1 + 1.2268} \approx 0.551$ \\
+$55^\circ$F & $11.6630 - 0.2162 \times 55 \approx -0.2280$ & $e^{-0.2280} \approx 0.7961$ & $\frac{0.7961}{1 + 0.7961} \approx 0.443$ \\
+\bottomrule
+\end{tabular}
+\caption{Step-by-step calculations for model-estimated probabilities of O-ring damage:}
+\label{tab:challenger-probs}
+\end{table}
+\begin{itemize}
+\item At 51°F: $\hat{p}_{51} = 0.654$
+\item At 53°F: $\hat{p}_{53} = 0.551$
+\item At 55°F: $\hat{p}_{55} = 0.443$
+\end{itemize}
+
+These were calculated as $\hat{p} = \frac{e^{log-odds}}{1 + e^{log-odds}}$, where $log-odds = 11.6630 - 0.2162 \times T$.
+\\
+
+The provided probabilities for additional temperatures are reproduced below for reference:
+\[
+\hat{p}_{57} = 0.341, \quad \hat{p}_{59} = 0.251, \quad \hat{p}_{61} = 0.179, \quad \hat{p}_{63} = 0.124,
+\]
+\[
+\hat{p}_{65} = 0.084, \quad \hat{p}_{67} = 0.056, \quad \hat{p}_{69} = 0.037, \quad \hat{p}_{71} = 0.024.
+\]
+(b) Add the model-estimated probabilities from part~(a) on the plot, then connect these dots using a smooth curve to represent the model-estimated probabilities.
+\\
+\\
+Answer:
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{splt.png}
+    \caption{ Logistic Model for O-ring Damage Probability.}
+    \label{splt:Logistic Model Plot}
+\end{figure}
+
+The model-estimated probabilities from part (a) ($\hat{p}_{51} = 0.654$, $\hat{p}_{53} = 0.551$, $\hat{p}_{55} = 0.443$) would be added as points on the provided plot at temperatures 51°F, 53°F, and 55°F on the x-axis and the corresponding $\hat{p}$ values on the y-axis (probability of damage scale). Connecting all model points (including the provided ones for 57°F up to 71°F) illustrates the logistic fit: starting high near 1.0 at low temperatures for example, $\hat{p}_{51} \approx 0.65$), decreasing sigmoidally to near 0 as temperature rises above 70°F. This curve overlay the jittered binary data points (damaged/undamaged O-rings), showing how the model captures the overall downward trend while smoothing the variability.
+\\
+\\
+(c) Describe any concerns you may have regarding applying logistic regression in this application, and note any assumptions that are required to accept the model’s validity.
+\\
+\\
+Answer:
+\\
+\\
+The concern(s) that arises when applying logistic regression here are that the sample size is modest, 23 missions, yielding about 138 O-ring observations, and the data exhibit near-perfect separation at higher temperatures (no damage above 75°F except one outlier), which can lead to unstable estimates or overly confident predictions. Extrapolation to very low temperatures for example, 31°F for Challenger is risky, as the model assumes linearity on the logit scale indefinitely, potentially overestimating risk far outside the observed range (53 up to 81°F).
+\\
+\\
+Key assumptions required for the model's validity include:
+\begin{itemize}
+\item \emph{Linearity in the log-Odds}: The relationship between the continuous predictor (Temperature) and the log-odds of the outcome must be linear. That is, $\text{log}(\hat{p}/(1-\hat{p})) = \beta_0 + \beta_1 \cdot \text{Temperature}$.
+\item \emph{Independence}: O-rings within and across missions are independent; in reality, mission-specific factors for example, manufacturing batch might induce correlation.
+\item \emph{Binomial outcomes}: Each O-ring is a Bernoulli trial; treating multiples per mission as independent assumes no intra-mission dependence.
+\item \emph{No omitted variables}: Temperature is the sole predictor; unmeasured factors for example, humidity, pressure could confound.
+\item \emph{Large sample approximation}: For inference (Wald tests), n is large enough for asymptotic normality.
+\end{itemize}
+If these are violated, the model may not generalize, particularly for rare events like the Challenger launch. A more robust approach might include mission-level random effects or additional covariates.
+
+\end{document}

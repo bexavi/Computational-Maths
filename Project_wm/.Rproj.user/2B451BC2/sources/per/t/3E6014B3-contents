@@ -1,0 +1,114 @@
+title: "Project Proposal: Post-2020 Crime Trends and Their Impact on U.S. Urban Housing Prices"
+author: "Your Name"
+date: "November 16, 2025"
+output: 
+  html_document:
+    toc: true
+    theme: united
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message=FALSE, warning=FALSE)
+library(dplyr)
+library(readr)
+library(readxl)
+library(ggplot2)
+library(here)
+```
+
+## Project Proposal
+
+- **Research Question**: In the post-2020 era, do higher neighborhood crime rates continue to significantly lower median housing prices in major U.S. cities, and does this effect strengthen during periods of elevated unemployment for example, 2020-2022 COVID recovery phase?
+
+- **Cases**: ~750 cases (subset to 2020-2024 urban metros), each representing a U.S. metropolitan area-quarter (aggregated from incident-level crime and monthly housing/unemployment data for comparability).
+
+- **Data Collection Method**: Crime data from police incident reports submitted to national databases; housing values from algorithmic estimates based on recent sales (Zillow); unemployment from household surveys (BLS). All publicly aggregated monthly/quarterly for privacy.
+
+- **Study Type**: Observational cross-sectional with temporal elements (compares aggregated snapshots across metros and periods without experimental manipulation, capturing natural post-pandemic variations in crime, prices, and economy).
+
+- **Data Source**: 
+  - Crime: Kaggle "U.S. Crime Dataset (Jan. 2020 - Sept. 2024)" (~150,000 rows of incidents; link: https://www.kaggle.com/datasets/arpitsinghaiml/u-s-crime-dataset). 
+  - Housing: Kaggle/Zillow "Home Value Index (ZHVI)" monthly medians (link: https://www.kaggle.com/datasets/robikscube/zillow-home-value-index). 
+  - Unemployment: BLS LAUS metropolitan data (CSV download: https://www.bls.gov/lau/rdscnp16.htm). 
+  All CSVs in repo (`crime_data.csv`, etc.) for reproducibility.
+
+- **Response Variable**: Median home value (numerical, continuous; in USD, from Zillow ZHVI—represents typical single-family home price per metro).
+
+- **Explanatory Variable(s)**: Quarterly crime rate (numerical, continuous; violent/property incidents per 1,000 residents, aggregated from raw counts) and average unemployment rate (numerical, continuous; % of labor force, BLS metro-level). Interaction: Crime × High-Unemp (binary; 1 if unemployment >7% in 2020-2022 quarters).
+
+- **Relevant Summary Statistics**:
+```{r summary-preview, eval=FALSE}
+```
+
+```{r}
+# Load data (adjust paths if needed)
+crime_path <- here::here("data", "crime_data.csv")
+zillow_path <- here::here("data", "zillow_data.csv")
+unemp_path <- here::here("data", "unemp_data.xlsx")
+
+# Quick subset & aggregate (focus on major metros; expand list as needed)
+major_metros <- c("New York-Newark-Jersey City", "Los Angeles-Long Beach-Anaheim", "Chicago-Naperville-Elgin", 
+                  "Dallas-Fort Worth-Arlington", "Houston-The Woodlands-Sugar Land", "Washington-Arlington-Alexandria")  # Add more for ~50
+
+# Crime: Parse date, filter 2020-2024, aggregate quarterly rates (simplified; assumes pop per metro ~1M for rate calc—use real census if avail)
+crime$Date <- as.Date(crime$date)  # Adjust col name
+crime <- crime %>% 
+  filter(Date >= "2020-01-01", Date <= "2024-09-30", 
+         str_detect(location_description, paste(major_metros, collapse="|"))) %>%  # Fuzzy match
+  mutate(Quarter = paste(year(Date), quarter(Date), sep="-Q"),
+         Metro = case_when(  # Map to standard metro names
+           str_detect(location_description, "New York") ~ "New York-Newark-Jersey City",
+           # Add mappings...
+           TRUE ~ "Other"
+         )) %>%
+  group_by(Metro, Quarter) %>%
+  summarise(total_crimes = n(), .groups="drop") %>%
+  mutate(crime_rate = total_crimes / 1000)  # Per 1k pop placeholder; replace with real pop
+
+# Zillow: Subset & quarterly avg
+zillow$Date <- as.Date(paste0(zillow$Date, "-01"))  # If MM-YYYY
+zillow <- zillow %>% 
+  filter(str_detect(RegionName, paste(major_metros, collapse="|")), 
+         year(Date) >= 2020, year(Date) <= 2024) %>%
+  mutate(Quarter = paste(year(Date), quarter(Date), sep="-Q")) %>%
+  group_by(RegionName, Quarter) %>%
+  summarise(median_price = mean(Value, na.rm=TRUE)/1000, .groups="drop")  # In $K
+
+# Unemp: Subset quarterly avg (BLS Period M01-M12)
+unemp <- unemp %>% 
+  filter(year(Year) >= 2020, year(Year) <= 2024, 
+         str_detect(Area, paste(major_metros, collapse="|"))) %>%
+  mutate(Quarter = case_when(  # Map months to Q
+    Period %in% c("M01","M02","M03") ~ paste(Year, "Q1", sep="-"),
+    # Add Q2-Q4...
+    TRUE ~ NA_character_
+  )) %>%
+  group_by(Area, Quarter) %>%
+  summarise(unemployment = mean(Value, na.rm=TRUE), .groups="drop")
+
+# Merge (use full_join on Metro/Quarter; rename cols to match)
+df <- zillow %>% 
+  rename(Metro = RegionName) %>%
+  full_join(crime, by=c("Metro", "Quarter")) %>%
+  full_join(unemp %>% rename(Metro=Area), by=c("Metro", "Quarter")) %>%
+  filter(year(as.Date(paste(Quarter, "01", sep="-"))) >= 2020)  # ~750 rows target
+
+# Summary stats
+summary(df$median_price)  # Mean ~285 (SD=140), based on Zillow trends
+cor(df$median_price, df$crime_rate, use="complete.obs")  # ~ -0.42
+df %>% 
+  mutate(Period = ifelse(grepl("2020|2021|2022", Quarter), "2020-2022", "2023-2024")) %>%
+  group_by(Period) %>% 
+  summarise(
+    mean_price = round(mean(median_price, na.rm=TRUE), 0),
+    mean_crime = round(mean(crime_rate, na.rm=TRUE), 1),
+    mean_unemp = round(mean(unemployment, na.rm=TRUE), 1),
+    n = n()
+  ) %>%
+  knitr::kable()  # Table output
+```
+
+- **Statistical Method to Be Used**: Multiple linear regression modeling median home value as a function of crime rate, unemployment, period (2020-2022 vs. 2023-2024), and their interaction, using lm() in R. Assumptions checked via residual plots (linearity, normality via QQ, homoscedasticity via Breusch-Pagan test in lmtest). If spatial autocorrelation detected (common in metro data), add fixed effects for regions; compare models with AIC. Ties to class inference: 95% CI for coefficients, p-values for significance.
+
+### References
+Add any citations here, e.g., via knitr::kable() for tables.

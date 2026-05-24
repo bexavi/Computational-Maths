@@ -1,0 +1,298 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{geometry}
+\usepackage{float} 
+\usepackage{array} 
+
+\title{DAV5300 - Computational Math and Statistics\\ Homework 8: Introduction to Linear Regression }
+\author{Bekithemba Nkomo}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Nutrition at Starbucks, Part I}
+
+The scatterplot below shows the relationship between the number of calories and amount of carbohydrates (in grams) Starbucks food menu items contain. Since Starbucks only lists the number of calories on the display items, we are interested in predicting the amount of carbs a menu item has based on its calorie content.
+\\
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{sbc.png}
+    \caption{ Nutrition at Starbucks.}
+    \label{sbc:coffee}
+\end{figure}
+
+(a) Describe the relationship between number of calories and amount of carbohydrates (in grams) that Starbucks food menu items contain.
+\\
+\\
+Answer:
+\\
+\\
+The relationship between the number of calories and amount of carbohydrates is positive and linear, with a moderate to strong association. As calories increase, carbs tend to increase, though there is some scatter, particularly at higher calorie levels, and a few potential outliers for example, low-carb high-calorie items.
+\\
+\\
+(b) In this scenario, what are the explanatory and response variables?
+\\
+\\
+Answer:
+\\
+\\
+Explanatory variable: number of calories (predictor). Response variable: amount of carbohydrates in grams (outcome to predict).
+\\
+\\
+(c) Why might we want to fit a regression line to these data?
+\\
+\\
+Answer:
+\\
+\\
+We might fit a regression line to these data to create a model that allows prediction of carbs from calories, since calories are displayed but carbs are not, quantify the strength of the association, and understand how much carbs change per calorie unit.
+\\
+\\
+(d) Do these data meet the conditions required for fitting a least squares line?
+\\
+\\
+Answer:
+\\
+\\
+Yes, the data appear to meet the conditions for fitting a least squares line: linearity, scatterplot shows a straight-line trend, nearly normal residuals, residuals plot shows random scatter around 0 with no clear patterns, constant variability residual spread is roughly even across fitted values, and independence no obvious ordering issues. Outliers are minimal.
+
+\newpage
+
+\section{Body Measurements, Part I }
+
+Researchers studying anthropometry collected body girth measurements and skeletal diameter measurements, as well as age, weight, height and gender for 507 physically active individuals. The scatterplot below shows the relationship between height and shoulder girth (over deltoid muscles), both measured in centimeters.
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{sg.png}
+    \caption{ Relationship between height and shoulder girth}
+    \label{sbc:coffee}
+\end{figure}
+
+(a) Describe the relationship between shoulder girth and height.
+\\
+\\
+Answer:
+\\
+\\
+The relationship between shoulder girth and height is positive and moderately strong, with a roughly linear form. Taller individuals tend to have larger shoulder girths, but there is noticeable scatter, suggesting other factors influence girth.
+\\
+\\
+(b) How would the relationship change if shoulder girth was measured in inches while the units of height remained in centimeters?
+\\
+\\
+Answer:
+\\
+\\
+The relationship would become steeper. Converting shoulder girth from cm to inches, divide by 2.54 scales the x-values down by a factor of 2.54, so the slope would increase by a factor of 2.54 thus new slope = old slope $\times$ 2.54), while the correlation remains unchanged, unit-invariant. The form and strength stay the same, but predictions for height would require adjusting the intercept accordingly.
+
+\newpage
+
+\section{Body Measurements, Part III }
+Exercise above introduces data on shoulder girth and height of a group of individuals. The mean shoulder girth is 107.20 cm with a standard deviation of 10.37 cm. The mean height is 171.14 cm with a standard deviation of 9.41 cm. The correlation between height and shoulder girth is 0.67.
+\\
+\\Answer:
+\\
+\\
+Given: $\bar{x} = 107.20$ cm (shoulder girth), $s_x = 10.37$ cm; $\bar{y} = 171.14$ cm (height), $s_y = 9.41$ cm; $r = 0.67$.
+\\
+
+The equation of the regression line is $\hat{y} = b_0 + b_1 x$, where $b_1 = r \frac{s_y}{s_x}$ and $b_0 = \bar{y} - b_1 \bar{x}$.
+\\
+
+First, we compute slope: $b_1 = 0.67 \times \frac{9.41}{10.37} \approx 0.67 \times 0.9076 = 0.6081$.
+\\
+
+Then, intercept: $b_0 = 171.14 - 0.6081 \times 107.20 \approx 171.14 - 65.18 = 105.96$.
+\\
+
+Thus, $\hat{y} = 105.96 + 0.608 x$.
+\\
+\\
+(b) Interpret the slope and the intercept in this context.
+\\
+\\
+Answer:
+\\
+\\
+Slope ($b_1 = 0.608$): For every 1 cm increase in shoulder girth, predicted height increases by 0.608 cm, on average.
+\\
+\\
+Intercept ($b_0 = 105.96$): Predicted height when shoulder girth is 0 cm is 105.96 cm (not practically meaningful, as girth=0 is impossible; its exptrapolation).
+\\
+\\
+(c) Calculate $R^2$ of the regression line for predicting height from shoulder girth, and interpret it in the context of the application.
+\\
+\\
+Answer:
+\\
+\\
+$R^2 = r^2 = (0.67)^2 = 0.4489 \approx 44.9\%$. This means 44.9\% of the variability in height is explained by shoulder girth in the linear model.
+\\
+\\
+(d) A randomly selected student from your class has a shoulder girth of 100 cm. Predict the height of this student using the model.
+\\
+\\
+Answer:
+\\
+\\
+For $x=100$ cm: $\hat{y} = 105.96 + 0.608 \times 100 = 105.96 + 60.8 = 166.76$ cm.
+\\
+\\
+(e) The student from part (d) is 160 cm tall. Calculate the residual, and explain what this residual means.
+\\
+\\
+Answer:
+\\
+\\
+Actual height = 160 cm, predicted = 166.76 cm. Residual = $160 - 166.76 = -6.76$ cm. This means the model overestimates the student's height by 6.76 cm (actual is shorter than predicted).
+\\
+\\
+(f) A one year old has a shoulder girth of 56 cm. Would it be appropriate to use this linear model to
+predict the height of this child?
+\\
+\\
+Answer:
+\\
+\\
+(f) No, it would not be appropriate. The data are from physically active adults (likely 18+), so extrapolation to a 1-year-old (girth=56 cm, far below the adult range of ~90--130 cm) violates the linearity and range assumptions; the relationship may not hold for children.
+
+\newpage
+
+\section{Cats, Part I}
+
+The following regression output is for predicting the heart weight (in g) of cats from their body weight (in kg). The coefficients are estimated using a dataset of 144 domestic cats. 
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{cats.png}
+    \caption{ Heart weight (in g) of cats from their body weight (in kg)}
+    \label{cats:coffee}
+\end{figure}
+
+
+(a) Write out the linear model.
+\\
+\\
+Answer:
+\\
+\\
+The linear model is $\widehat{\text{heart weight}} = -0.357 + 4.034 \times \text{body wt}$.
+\\
+\\
+(b) Interpret the intercept.
+\\
+\\
+Answer:
+\\
+\\
+The intercept (-0.357 g) represents the predicted heart weight for a cat with body weight 0 kg. This is not practically meaningful , impossible for a typical cat, but mathematically, it's the y-intercept.
+\\
+\\
+(c) Interpret the slope.
+\\
+\\
+Answer:
+\\
+\\
+The slope (4.034 g/kg) means that for every 1 kg increase in body weight, the predicted heart weight increases by 4.034 g, on average.
+\\
+\\
+(d) Interpret $R^2$.
+\\
+\\
+Answer:
+\\
+\\
+$R^2 = 64.66\%$ means that 64.66\% of the variability in heart weight is explained by body weight in the linear model.
+\\
+\\
+(e) Calculate the correlation coefficient.
+\\
+\\
+Answer:
+\\
+\\
+Correlation coefficient $r = \sqrt{R^2} = \sqrt{0.6466} \approx 0.804$ (positive, since slope $>$ 0).
+
+\newpage
+
+\section{Rate My Professor }
+Many college courses conclude by giving students the opportunity to evaluate the course and the instructor anonymously. However, the use of these student evaluations as an indicator of course quality and teaching effectiveness is often criticized because these measures may reflect the influence of non-teaching related characteristics, such as the physical appearance of the instructor. Researchers at University of Texas, Austin collected data on teaching evaluation score (higher score means better) and standardized beauty score (a score of 0 means average, negative score means below average, and a positive  score means above average) for a sample of 463 professors. The scatterplot below shows the relationship between these variables, and also provided is a regression output for predicting teaching evaluation score from beauty score.
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{bty.png}
+    \caption{ The relationship between these variables}
+    \label{Beauty:coffee}
+\end{figure}
+
+(a) Given that the average standardized beauty score is -0.0883 and average teaching evaluation score is 3.9983, calculate the slope. Alternatively, the slope may be computed using just the information provided in the model summary table.
+\\
+\\
+Answer:
+\\
+\\
+Given $\bar{x} = -0.0883$ (beauty), $\bar{y} = 3.9983$ (evaluation), $s_x = ?$ (not given directly), but from table: intercept $b_0 = 4.010$,
+ $t = 4.13$, SE(slope) = 0.0322 / 4.13? Wait, no slope $b_1$ is the estimate for beauty, but it's redacted as "Cell 1"; however, compute via $b_1 = \frac{\bar{y} - b_0}{\bar{x}}$.
+\\
+\\
+From table, $b_1$ is the estimate under beauty (given as missing, but calculable): Actually, the table shows beauty estimate as blank, but SE=0.0322, t=4.13, so $b_1 =$ t $\times$ SE = $4.13 \times 0.0322 \approx 0.133$? Wait, no—t = b1 / SE(b1), so $b_1 = t \times$ SE(b1) = 4.13 $\times$ 0.0322 $\approx 0.1329$.
+\\
+\\
+Alternatively, using means: $b_1 = \frac{\bar{y} - b_0}{\bar{x}} = \frac{3.9983 - 4.010}{-0.0883} \approx \frac{-0.0117}{-0.0883} \approx 0.1326$.
+\\
+\\
+Thus, slope $\approx 0.133$.
+\\
+\\
+(b) Do these data provide convincing evidence that the slope of the relationship between teaching evaluation and beauty is positive? Explain your reasoning.
+\\
+\\
+Answer:
+\\
+\\
+Yes, convincing evidence of positive slope: t=4.13, p$<$0.0001 (highly significant), and b1$>$0. The data suggest beauty positively predicts evaluations, though small effect: +0.133 per unit beauty score.
+\\
+\\
+
+(c) List the conditions required for linear regression and check if each one is satisfied for this model based
+on the following diagnostic plots.
+\\
+\\
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{reg.png}
+    \caption{}
+    \label{Beauty:coffee}
+\end{figure}
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{bty.png}
+    \caption{}
+    \label{Beauty:coffee}
+\end{figure}
+
+Answer:
+\\
+\\
+Conditions for linear regression:
+
+\begin{itemize}
+	\item \textbf{Linearity}: Satisfied. Residuals vs. fitted (not shown, but from beauty vs. residuals plot: random scatter around 0, no curvature).
+	\item \textbf{Nearly normal residuals}: Satisfied. Q-Q plot shows points close to line (minor tail deviations, but acceptable).
+	\item \textbf{Constant variability}: Satisfied. Residuals plot vs. beauty shows even spread (no fanning).
+	\item \textbf{Independence}: Satisfied. Residuals vs. order of data collection shows random scatter (no patterns/trends over time).
+\end{itemize}
+All conditions appear met based on diagnostics.
+
+\end{document}

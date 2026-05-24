@@ -1,0 +1,113 @@
+% Setting up the document class
+\documentclass[12pt]{article}
+
+% Including essential packages for formatting and structure
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+% Configuring section and subsection formatting
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+
+% Setting up font package (last in preamble)
+\usepackage{noto}
+
+% Beginning the document
+\begin{document}
+
+% Creating title
+\title{Homework 1: Introduction to Data Analysis}
+\author{Bekithemba Nkomo}
+\date{09/30/2025}
+\maketitle
+
+% Section for Smoking Habits of UK Residents
+\section{Smoking Habits of UK Residents}
+
+\textbf{(a)}
+Each row of the data matrix represents an individual participant  in the survey, including their demographic details, smoking status, and related habits.
+
+\setlength{\parskip}{24pt}
+
+\textbf{(b)}
+There were 1691 participants included in the survey, as indicated by the last row number in the data matrix.
+
+\setlength{\parskip}{24pt}
+
+\textbf{(c)}
+\begin{itemize}
+    \item \textbf{Sex}: Categorical (nominal, not ordinal).
+    \item \textbf{Age}: Numerical (discrete, as ages are whole numbers).
+    \item \textbf{Marital}: Categorical (nominal, not ordinal).
+    \item \textbf{GrossIncome}: Categorical (ordinal, as income ranges imply an order from lower to higher).
+    \item \textbf{Smoke}: Categorical (nominal, not ordinal).
+    \item \textbf{AmtWeekends}: Numerical (discrete, as cigarette counts per day are whole numbers; N/A for non-smokers).
+    \item \textbf{AmtWeekdays}: Numerical (discrete, as cigarette counts per day are whole numbers; N/A for non-smokers).
+\end{itemize}
+
+\newpage
+
+% Section for Cheaters, Scope of Inference
+\section{Cheaters, Scope of Inference}
+
+\textbf{(a)}
+The population of interest is all children between the ages of 5 and 15. The sample is the 160 children between ages 5 and 15 who participated in the experiment.
+
+\setlength{\parskip}{24pt}
+
+\textbf{(b)}
+The results cannot be fully generalized to the entire population because the sample was not randomly selected from the broader population of children aged 5--15; it may not be representative for example, due to location, recruitment method, or other biases. Additionally, the findings cannot establish causal relationships because this is an observational study with some experimental elements, but confounding variables (like inherent differences in children's characteristics) were not fully controlled, and the assignment to groups i.e. instruction vs. no instruction, may not eliminate all biases.
+
+\newpage
+
+% Section for Reading the Paper
+\section{Reading the Paper}
+
+\textbf{(a)}
+No, we cannot conclude that smoking causes dementia later in life based on this study. This is an observational study i.e., analyzing existing data from a survey and follow-up, not a randomized experiment, so it cannot establish causation. There could be confounding factors for example, lifestyle, genetics, or other health behaviors that explain the association between smoking and higher dementia risk, rather than smoking directly causing it.
+
+\setlength{\parskip}{24pt}
+
+\textbf{(b)}
+The statement is not justified because the study is observational and shows only an association (correlation) between sleep disorders and bullying/behavioral issues, not causation. It cannot determine if sleep disorders cause bullying, if bullying causes sleep issues, or if a third factor (like family environment or stress) causes both. The best description of the conclusion is that there is an observed link: children with behavioral issues or identified as bullies are more likely to show symptoms of sleep disorders, but the direction of the relationship is unclear.
+
+\newpage
+
+% Section for Exercise and Mental Health
+\section{Exercise and Mental Health }
+
+\textbf{(a)}
+This is a randomized controlled experiment study with stratified random sampling and random assignment to groups.
+
+\setlength{\parskip}{24pt}
+
+\textbf(b)}
+The treatment group is the half of subjects from each age group randomly assigned to exercise twice a week. The control group is the other half instructed not to exercise.
+
+\setlength{\parskip}{24pt}
+
+\textbf{(c)}
+Yes, the study uses blocking. The blocking variable is age group (18--30, 31--40, and 41--55 year olds), as subjects are stratified by age before random assignment to ensure representation and control for age-related differences.
+
+\setlength{\parskip}{24pt}
+
+\textbf{(d)}
+No, the study does not make use of blinding. Participants know whether they are exercising or not, and the researchers conducting the mental health exams are likely aware of group assignments, as no mention is made of blinding procedures.
+
+\setlength{\parskip}{24pt}
+
+\textbf{(e)}
+Yes, the results can potentially establish a causal relationship between exercise and mental health because of the random assignment to treatment and control groups, which helps isolate the effect of exercise with the assumption of proper execution. However, the conclusions may not be fully generalizable to the population at large if the sample isn't representative beyond the age stratification for example, due to selection bias in recruitment or other demographics like gender, ethnicity, or health status that are not accounted for.
+
+\setlength{\parskip}{24pt}
+
+\textbf{(f)}
+Reservations could include: potential ethical concerns with instructing participants not to exercise, especially if they have existing habits or health needs; compliance issues for example, ensuring the control group doesn't exercise or the treatment group does; lack of blinding, which could introduce bias in self-reported mental health or exam results; possible confounding from external factors such as diet or stress not controlled; and the need for more details on sample size, mental health exam validity, and long-term follow-up to ensure statistical power and reliability. Overall, it's a solid proposal but would benefit from addressing these to strengthen validity.
+
+% Ending the document
+\end{document}

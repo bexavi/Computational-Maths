@@ -1,0 +1,373 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{geometry}
+\usepackage{float} 
+\usepackage{array} 
+
+\title{DAV5300 - Computational Math and Statistics\\ Homework 6: Inference for Categorical Data }
+\author{Bekithemba Nkomo}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{2010 Healthcare Law}
+
+On June 28, 2012 the U.S. Supreme Court upheld the much debated 2010 healthcare law, declaring it constitutional. A Gallup poll released the day after this decision indicates that 46\% of 1,012 Americans agree with this decision. At a 95\% confidence level, this sample has a 3\% margin of error. Based on this information, determine if the following statements are true or false, and explain your reasoning.
+\\
+\\
+(a) We are 95\% confident that between 43\% and 49\% of Americans in this sample support the decision of the U.S. Supreme Court on the 2010 healthcare law.
+\\
+\\
+Answer:
+\\
+False. The sample proportion is fixed at 46\%, so we know exactly what proportion of the sample supports the decision. The confidence interval is for the population proportion, not the sample.
+\\
+\\
+(b) We are 95\% confident that between 43\% and 49\% of Americans support the decision of the U.S. Supreme Court on the 2010 healthcare law.
+\\ 
+\\
+Answer:
+\\
+True. This is the correct interpretation of the 95\% confidence interval for the population proportion.
+\\
+\\
+(c) If we considered many random samples of 1,012 Americans, and we calculated the sample proportions
+of those who support the decision of the U.S. Supreme Court, 95\% of those sample proportions will be
+between 43\% and 49\%.
+\\
+\\
+Answer:
+\\
+False. If we take many samples and compute their sample proportions, about 95\% of those intervals each centered at their respective sample proportions will contain the true population proportion. However, the sample proportions themselves will vary around the population proportion, and 95\% of them will not necessarily fall within this specific interval of 43\% to 49\%.
+\\
+\\
+(d) The margin of error at a 90\% confidence level would be higher than 3\%.
+\\
+\\
+Answer:
+\\
+False. A lower confidence level 90\% vs. 95\% requires a smaller multiplier $z_{90\%} = 1.645$ vs. $z_{95\%} = 1.96$, so the margin of error would be smaller, not higher.
+
+\newpage
+
+\section{Legalization of Marijuana, Part I}
+
+The 2010 General Social Survey asked 1,259 US residents: “Do you think the use of marijuana should be made legal, or not” 48\% of the respondents said it should be made legal.
+\\
+\\
+(a) Is 48\% a sample statistic or a population parameter? Explain.
+\\
+\\
+Answer:
+\\
+ 48\% is a sample statistic. It is the proportion from the sample of 1,259 respondents, not the entire population of US residents.
+\\
+\\
+(b) Construct a 95\% confidence interval for the proportion of US residents who think marijuana should be
+made legal, and interpret it in the context of the data.
+\\
+\\
+Answer:
+\\
+
+To construct the 95\% confidence interval for the proportion $p$:
+\\
+
+The sample proportion is $\hat{p} = 0.48$, $n = 1{,}259$.
+\\
+
+Standard error: $\text{SE} = \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}} = \sqrt{\frac{0.48 \times 0.52}{1{,}259}} \approx \sqrt{\frac{0.2496}{1{,}259}} \approx \sqrt{0.0001982} \approx 0.0141$.
+\\
+
+For 95\% confidence, $z^* = 1.96$.
+\\
+
+Margin of error: $1.96 \times 0.0141 \approx 0.0276$ (approximately 3\%, as given).
+\\
+
+Confidence interval: $\hat{p} \pm 1.96 \times \text{SE} = 0.48 \pm 0.0276 = (0.4524, 0.5076)$, or 45.24\% to 50.76\%.
+\\
+\\
+We are 95\% confident that the true proportion of US residents who think marijuana should be made legal is between 45.24\% and 50.76\%.
+\\
+\\
+(c) A critic points out that this 95\% confidence interval is only accurate if the statistic follows a normal distribution, or if the normal model is a good approximation. Is this true for these data? Explain.
+\\
+\\
+Answer:
+\\
+Yes, this is true. For the normal model to be a good approximation, we need $np \geq 10$ and $n(1-p) \geq 10$. \\
+Here, $np = 1{,}259 \times 0.48 \approx 604 > 10$ and $n(1-p) \approx 655 > 10$, so the conditions are satisfied.
+\\
+\\
+(d) A news piece on this survey’s findings states, “Majority of Americans think marijuana should be legalized.” Based on your confidence interval, is this news piece’s statement justified?
+\\
+\\
+Answer:
+\\
+No. The confidence interval includes values below 50\%  down to 45.24\%, so we cannot conclude that a majority more than 50\% of Americans think marijuana should be legalized.
+
+\newpage
+
+\section{Legalize Marijuana, Part II}
+
+As discussed in Exercise above, the 2010 General Social Survey reported a sample where about 48\% of US residents thought marijuana should be made legal. If we wanted to limit the margin of error of a 95\% confidence interval to 2\%, about how many Americans would we need to survey.
+\\
+\\
+Answer:
+\\
+
+To achieve a margin of error of $E = 0.02$ for a 95\% confidence interval with $\hat{p} = 0.48$:
+\\
+
+The formula for required sample size is $n = \frac{(z)^2 \hat{p} (1 - \hat{p})}{E^2}$, where $z  = 1.96$.
+\\
+
+First, $\hat{p}(1 - \hat{p}) = 0.48 \times 0.52 = 0.2496$.
+\\
+
+Then, $(1.96)^2 = 3.8416$.
+\\
+
+Numerator: $3.8416 \times 0.2496 \approx 0.9593$.
+\\
+
+Denominator: $(0.02)^2 = 0.0004$.
+\\
+
+$n \approx \frac{0.9593}{0.0004} = 2{,}398.25$.
+\\
+
+Round up to $n = 2{,}398$.
+\\
+
+We would need to survey about 2,398 Americans.
+
+\newpage
+
+\section{Sleep Deprivation, CA vs. OR, Part I}
+
+According to a report on sleep deprivation by the Centers for Disease Control and Prevention, the proportion of California residents who reported insuffient rest or sleep during each of the preceding 30 days is 8.0\%, while this proportion is 8.8\% for Oregon residents. These data are based on simple random samples of 11,545 California and 4,691 Oregon residents. Calculate a 95\% confidence interval for the difference between the proportions of Californians and Oregonians who are sleep deprived and interpret it in context of the data.
+\\
+\\
+Answer:
+\\
+
+Let $p_1 = 0.08$ (CA, $n_1 = 11{,}545$), $p_2 = 0.088$ (OR, $n_2 = 4{,}691$).
+\\
+
+Difference: $\hat{p}_1 - \hat{p}_2 = 0.08 - 0.088 = -0.008$.
+\\
+
+Standard error: $\text{SE} = \sqrt{\frac{\hat{p}_1(1 - \hat{p}_1)}{n_1} + \frac{\hat{p}_2(1 - \hat{p}_2)}{n_2}}$.
+\\
+
+$\frac{\hat{p}_1(1 - \hat{p}_1)}{n_1} = \frac{0.08 \times 0.92}{11{,}545} \approx \frac{0.0736}{11{,}545} \approx 0.00000638$.
+\\
+
+$\frac{\hat{p}_2(1 - \hat{p}_2)}{n_2} = \frac{0.088 \times 0.912}{4{,}691} \approx \frac{0.0803}{4{,}691} \approx 0.00001712$.
+\\
+
+Sum: $\approx 0.0000235$, $\text{SE} \approx \sqrt{0.0000235} \approx 0.00485$.
+\\
+
+Margin of error: $1.96 \times 0.00485 \approx 0.0095$.
+\\
+
+95\% CI: $-0.008 \pm 0.0095 = (-0.0175, 0.0015)$, or -1.75\% to 0.15\%.
+\\
+\\
+We are 95\% confident that the true difference in the proportions of Californians and Oregonians who report insufficient rest or sleep is between -1.75\% and 0.15\%. Since the interval includes 0, there is not convincing evidence of a difference between the two states.
+
+\newpage
+
+\section{Barking Deer}
+
+Microhabitat factors associated with forage and bed sites of barking deer in Hainan Island, China were examined from 2001 to 2002. In this region woods make up 4.8\% of the land, cultivated grass plot makes up 14.7\% and deciduous forests makes up 39.6\%. Of the 426 sites where the deer forage, 4 were categorized as woods, 16 as cultivated grassplot, and 61 as deciduous forests. The table below summarizes these data.
+\\
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{bkdr.png}
+    \caption{ Forage Table.}
+    \label{fig:bkdr}
+\end{figure}
+
+
+(a) Write the hypotheses for testing if barking deer prefer to forage in certain habitats over others.
+\\
+\\
+Answer:
+\\
+Based on the totals, 61 is consistent: $4 + 16 + 61 + 345 = 426$. We use observed counts: woods 4, cultivated grassplot 16, deciduous forests 61, other 345.
+\\
+
+$H_0$: The distribution of foraging sites matches the habitat proportions ($p_{\text{woods}} = 0.048$, $p_{\text{grass}} = 0.147$, $p_{\text{decid}} = 0.396$, $p_{\text{other}} = 0.409$).  
+\\
+
+$H_a$: The distribution of foraging sites does not match the habitat proportions.
+\\
+\\
+(b) What type of test can we use to answer this research question?
+\\
+\\
+Answer:
+\\
+
+Chi-square goodness-of-fit test.
+\\
+\\
+(c) Check if the assumptions and conditions required for this test are satisfied.
+\\
+\\
+Answer:
+\\
+
+Assumption is that the data are a random sample of foraging sites. All expected counts must be $\geq 5$:
+\\
+
+Expected counts: $E_{\text{woods}} = 426 \times 0.048 \approx 20.45$,
+\\
+
+$E_{\text{grass}} = 426 \times 0.147 \approx 62.62$,
+\\
+
+$E_{\text{decid}} = 426 \times 0.396 \approx 168.70$,
+\\
+
+$E_{\text{other}} = 426 \times 0.409 \approx 174.23$.
+\\
+\\
+All $> 5$, so conditions are satisfied.
+\\
+\\
+d) Do these data provide convincing evidence that barking deer pre- fer to forage in certain habitats over others? Conduct an appro- priate hypothesis test to answer this research question.
+\\
+\\
+Answer:
+\\
+
+Observed: woods 4, grass 16, decid 61, other 345.
+\\
+
+Chi-square contributions:
+\\
+
+$\chi^2_{\text{woods}} = \frac{(4 - 20.45)^2}{20.45} \approx \frac{(-16.45)^2}{20.45} \approx \frac{270.60}{20.45} \approx 13.23$,
+\\
+
+$\chi^2_{\text{grass}} = \frac{(16 - 62.62)^2}{62.62} \approx \frac{(-46.62)^2}{62.62} \approx \frac{2173.55}{62.62} \approx 34.71$,
+\\
+
+$\chi^2_{\text{decid}} = \frac{(61 - 168.70)^2}{168.70} \approx \frac{(-107.70)^2}{168.70} \approx \frac{11600.49}{168.70} \approx 68.76$,
+\\
+
+$\chi^2_{\text{other}} = \frac{(345 - 174.23)^2}{174.23} \approx \frac{170.77^2}{174.23} \approx \frac{29162.39}{174.23} \approx 167.36$.
+\\
+
+Total $\chi^2 \approx 13.23 + 34.71 + 68.76 + 167.36 = 284.06$.
+\\
+
+Degrees of freedom: $df = 4 - 1 = 3$.
+\\
+
+p-value $\approx 0$ (very small, $< 10^{-50}$).
+\\
+\\
+Since p-value $< 0.05$, reject $H_0$. The data provide convincing evidence that barking deer prefer to forage in certain habitats over others.
+
+\newpage
+
+\section{Coffee and Depression}
+
+Researchers conducted a study investigating the relationship between caffeinated coffee consumption and risk of depression in women. They collected data on 50,739 women free of depression symptoms at the start of the study in the year 1996, and these women were followed through 2006. The researchers used questionnaires to collect data on caffeinated coffee consumption, asked each individual about physician-diagnosed depression, and also asked about the use of antidepressants. The table below shows the distribution of incidences of depression by amount of caffeinated coffee consumption.
+\\
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{coffee.png}
+    \caption{ Coffee Consumption.}
+    \label{fig:coffee}
+\end{figure}
+
+(a) What type of test is appropriate for evaluating if there is an association between coffee intake and depression?
+\\
+\\
+Answer:
+\\
+
+Chi-square test of independence.
+\\
+\\
+(b) Write the hypotheses for the test you identified in part (a).
+\\
+\\
+Answer:
+\\
+
+$H_0$: Coffee consumption and depression are independent thus no association.  
+\\
+
+$H_a$: Coffee consumption and depression are associated.
+\\
+\\
+(c) Calculate the overall proportion of women who do and do not suffer from depression.
+\\
+\\
+Answer:
+\\
+
+Proportion who suffer from depression: $\frac{2{,}607}{50{,}739} \approx 0.0514$ (5.14\%).  
+\\
+
+Proportion who do not: $\approx 0.9486$ (94.86\%).
+\\
+\\
+(d) Identify the expected count for the highlighted cell, and calculate the contribution of this cell to the test statistic, i.e. $(Observed - Expected)^2/Expected$.
+\\
+\\
+Answer:
+\\
+
+Assuming the highlighted cell is Yes'' depression for $\geq 4$ cups/day'': observed = 95.
+\\
+
+Row total (Yes) = 2{,}607, column total ($\geq 4$) = 2{,}383, grand total = 50{,}739.
+\\
+
+Expected: $E = \frac{2{,}607 \times 2{,}383}{50{,}739} \approx 122.4$.
+\\
+
+Contribution: $\frac{(95 - 122.4)^2}{122.4} \approx \frac{(-27.4)^2}{122.4} \approx \frac{751.76}{122.4} \approx 6.15$.
+\\
+\\
+(e) The test statistic is $\chi^2 = 20.93$. What is the p-value?
+\\
+\\
+Answer:
+\\
+
+With $\chi^2 = 20.93$ and $df = (5-1)(2-1) = 4$, the p-value $\approx 0.0003$.
+\\
+\\
+(f) What is the conclusion of the hypothesis test?
+\\
+\\
+Answer:
+\\
+Since the p-value is very small ($< 0.05$), we reject $H_0$. There is convincing evidence of an association between caffeinated coffee consumption and depression risk.
+\\
+\\
+(g) One of the authors of this study was quoted on the NYTimes as saying it was “too early to recommend that women load up on extra coffee” based on just this study. Do you agree with this statement? Explain your reasoning.
+\\
+\\
+Answer:
+\\
+Yes, I agree. This is an observational study, so we cannot establish causation. Other factors may explain the association, and more research is needed before making recommendations.
+
+\end{document}

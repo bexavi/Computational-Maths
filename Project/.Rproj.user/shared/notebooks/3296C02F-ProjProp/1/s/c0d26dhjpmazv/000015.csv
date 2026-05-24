@@ -1,0 +1,10 @@
+"0",""
+"0","cat(""\n=== Frequency of Disaster Types ===\n"")"
+"1","
+=== Frequency of Disaster Types ===
+"
+"0","disaster_freq <- demo_data %>%"
+"0","  count(Disaster_Type) %>%"
+"0","  arrange(desc(n)) %>%"
+"0","  mutate(Percentage = round(100 * n / sum(n), 1))"
+"0","print(disaster_freq)"

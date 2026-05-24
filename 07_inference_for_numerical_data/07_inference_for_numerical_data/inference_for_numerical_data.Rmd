@@ -1,0 +1,365 @@
+---
+title: 'Inference for numerical data'
+author: "Bekithemba Nkomo"
+output:
+  pdf_document: default
+  html_document:
+    includes:
+      in_header: header.html
+    css: ./lab.css
+    highlight: pygments
+    theme: cerulean
+    toc: true
+    toc_float: true
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r global_options, include=FALSE}
+knitr::opts_chunk$set(eval = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Getting Started
+
+### Load packages
+
+In this lab, we will explore and visualize the data using the **tidyverse** suite of packages, and perform statistical inference using **infer**. The data can be found in the companion package for OpenIntro resources, **openintro**.
+
+Let's load the packages.
+
+```{r load-packages, message=FALSE}
+library(tidyverse)
+library(openintro)
+library(infer)
+```
+
+
+### The data
+
+Every two years, the Centers for Disease Control and Prevention conduct the Youth Risk Behavior Surveillance System (YRBSS) survey, where it takes data from high schoolers (9th through 12th grade), to analyze health patterns. You will work with a selected group of variables from a random sample of observations during one of the years the YRBSS was conducted.
+
+Load the `yrbss` data set into your workspace.
+
+```{r load-data}
+data('yrbss', package='openintro')
+```
+
+There are observations on 13 different variables, some categorical and some numerical. The meaning of each variable can be found by bringing up the help file:
+
+```{r help-nc, eval=FALSE}
+?yrbss
+```
+
+
+1.  What are the cases in this data set? How many cases are there in our sample?
+
+```{r glimps}
+glimpse(yrbss)
+```
+
+The cases in this dataset are individual responses from high school students in grades 9 through 12 who participated in the Youth Risk Behavior Surveillance System (YRBSS) survey. There are 13,583 cases in the sample.
+
+Remember that you can answer this question by viewing the data in the data viewer or by using the following command:
+
+```{r str}
+glimpse(yrbss)
+```
+
+## Exploratory data analysis
+
+You will first start with analyzing the weight of the participants in kilograms: `weight`.
+
+Using visualization and summary statistics, describe the distribution of weights. The `summary` function can be useful.
+
+```{r summary}
+summary(yrbss$weight)
+```
+
+2.  How many observations are we missing weights from?
+
+There are 1,004 observations missing weights.
+
+The distribution of weights is right-skewed, mean = 67.91 kg $>$ median = 64.41 kg,, with a range from approximately 30 kg to over 200 kg, though extremes are outliers, first quartile at 56.25 kg, and third quartile at 76.20 kg.
+
+Next, consider the possible relationship between a high schooler's weight and their physical activity. Plotting the data is a useful first step because it helps us quickly visualize trends, identify strong associations, and develop research questions.
+
+First, let's create a new variable `physical_3plus`, which will be coded as either "yes" if they are physically active for at least 3 days a week, and "no" if not.
+
+```{r create new var}
+yrbss <- yrbss %>% 
+  mutate(physical_3plus = ifelse(yrbss$physically_active_7d > 2, "yes", "no"))
+```
+
+
+3.  Make a side-by-side boxplot of `physical_3plus` and `weight`. Is there a relationship between these two variables? What did you expect and why?
+
+```{r physical_3plus_weight}
+yrbss %>% 
+  filter(!is.na(physical_3plus)) %>%
+  ggplot(aes(x = physical_3plus, y = weight)) +
+  geom_boxplot() +
+  labs(x = "Physically Active $\\ge$ 3 days/week", y = "Weight (kg)")
+```
+
+The side-by-side boxplot shows slightly higher median weights for the "yes" group, physically active $\ge3$ days/week compared to the "no" group, with similar spreads but fewer extreme outliers in the "yes" group. There appears to be a weak positive relationship: students who are more physically active tend to have slightly higher weights on average mean = 68.4 kg for "yes" vs. 66.7 kg for "no". I expected this because regular physical activity, especially in teens, often builds muscle mass, which weighs more than fat, leading to higher overall body weight despite potentially lower body fat percentages.
+
+
+The box plots show how the medians of the two distributions compare, but we can also compare the means of the distributions using the following to first group the data by the `physical_3plus` variable, and then calculate the mean `weight` in these groups using the `mean` function while ignoring missing values by setting the `na.rm` argument to `TRUE`.
+
+```{r by-means}
+yrbss %>%
+  group_by(physical_3plus) %>%
+  summarise(mean_weight = mean(weight, na.rm = TRUE))
+```
+
+There is an observed difference, but is this difference statistically significant? In order to answer this question we will conduct a hypothesis test.
+
+## Inference
+
+4.  Are all conditions necessary for inference satisfied? Comment on each. You can compute the group sizes with the `summarize` command above by defining a new variable with the definition `n()`.
+
+```{r summrz}
+yrbss %>%
+  drop_na(weight, physical_3plus) %>%
+  group_by(physical_3plus) %>%
+  summarise(n = n())
+```
+
+This yields approximately n = 4,404 for "no" and n = 8,906 for "yes", among those with non-missing data for both variables.
+
+For a two-sample t-test or equivalent permutation test here:
+
+- Random sample: Satisfied. The YRBSS uses a stratified random sampling design to represent U.S. high school students nationally.
+
+- Independence: Satisfied. Survey responses from different students can be assumed independent, as the sample is drawn without replacement from a large population and no clustering is evident in the data.
+
+- Normality/large sample: Satisfied. Individual weight distributions are skewed, but group sizes are very large $>$ 4,000 each, so the Central Limit Theorem ensures the sampling distribution of the difference in means is approximately normal.
+
+All conditions are met.
+
+5.  Write the hypotheses for testing if the average weights are different for those who exercise at least times a week and those who don't.
+
+
+Let $\mu_{yes} = average weight (kg)$ for students physically active $\ge3$ days/week.
+
+Let $\mu_{no} = average weight (kg)$ for students physically active $<3$ days/week.
+
+$H_0: \mu_{yes} - \mu_{no} = 0$ no difference in average weights between groups.
+
+$H_a: \mu_{yes} - \mu_{no} \neq 0$ average weights differ between groups.
+
+
+Next, we will introduce a new function, `hypothesize`, that falls into the `infer` workflow. You will use this method for conducting hypothesis tests. 
+
+But first, we need to initialize the test, which we will save as `obs_diff`.
+
+```{r inf-weight-habit-ht-initial, tidy=FALSE, warning = FALSE}
+obs_diff <- yrbss %>%
+  drop_na(physical_3plus) %>%
+  specify(weight ~ physical_3plus) %>%
+  calculate(stat = "diff in means", order = c("yes", "no"))
+```
+
+Notice how you can use the functions `specify` and `calculate` again like you did for calculating confidence intervals. Here, though, the statistic you are searching for is the difference in means, with the order being `yes - no != 0`.
+
+After you have initialized the test, you need to simulate the test on the null distribution, which we will save as `null`.
+
+```{r inf-weight-habit-ht-null, tidy=FALSE, warning = FALSE}
+null_dist <- yrbss %>%
+  drop_na(physical_3plus) %>%
+  specify(weight ~ physical_3plus) %>%
+  hypothesize(null = "independence") %>%
+  generate(reps = 1000, type = "permute") %>%
+  calculate(stat = "diff in means", order = c("yes", "no"))
+```
+
+Here, `hypothesize` is used to set the null hypothesis as a test for independence. In one sample cases, the `null` argument can be set to "point" to test a hypothesis relative to a point estimate.
+
+Also, note that the `type` argument within `generate` is set to `permute`, whichis the argument when generating a null distribution for a hypothesis test.
+
+We can visualize this null distribution with the following code:
+
+```{r}
+ggplot(data = null_dist, aes(x = stat)) +
+  geom_histogram()
+```
+
+
+6. How many of these `null` permutations have a difference of at least `obs_stat`?
+
+```{r nll_dist}
+null_dist %>%
+  filter(stat >= abs(obs_diff$stat) | stat <= -abs(obs_diff$stat)) %>%
+  summarise(count = n())
+```
+
+The observed statistic (obs_diff) is 1.7 kg. None of the 1,000 null permutations have an absolute difference in means $\ge$ |1.7| kg, 0 out of 1,000. This leads to an approximate two-sided p-value of 0.
+
+```{r p_value}
+p_value <- null_dist %>%
+  get_p_value(obs_stat = obs_diff, direction = "two_sided")
+p_value
+```
+
+Now that the test is initialized and the null distribution formed, you can calculate the p-value for your hypothesis test using the function `get_p_value`.
+
+```{r inf-weight-habit-ht-pvalue}
+null_dist %>%
+  get_p_value(obs_stat = obs_diff, direction = "two_sided")
+```
+
+This the standard workflow for performing hypothesis tests.
+
+7.  Construct and record a confidence interval for the difference between the weights of those who exercise at least three times a week and those who don't, and interpret this interval in context of the data.
+
+```{r ci_95}
+yrbss %>%
+  drop_na(weight, physical_3plus) %>%
+  specify(weight ~ physical_3plus) %>%
+  generate(reps = 1000, type = "bootstrap") %>%
+  calculate(stat = "diff in means", order = c("yes", "no")) %>%
+  get_ci(level = 0.95)
+```
+
+The 95% confidence interval for $\mu_{yes} - \mu_{no}$ is (1.15, 2.43) kg.
+
+We are 95% confident that the true difference in average weights between physically active ($\ge 3$ days/week) and less active high school students is between 1.15 kg and 2.43 kg higher for the active group. Since the interval is entirely above 0, this supports evidence of a higher average weight among more active students consistent with the hypothesis test p-value $\approx$ 0.
+
+## More Practice
+
+8.  Calculate a 95% confidence interval for the average height in meters (`height`) and interpret it in context.
+
+```{r CI_95_pnt_est}
+yrbss %>%
+  drop_na(height) %>%
+  specify(height ~ NULL) %>%
+  generate(reps = 1000, type = "bootstrap") %>%
+  calculate(stat = "mean") %>%
+  get_ci(level = 0.95)
+```
+
+The sample mean height is 1.691 m (SD $\approx$ 0.105 m, n $\approx$ 13,000 after dropping NAs). The 95% confidence interval for the average height of U.S. high school students is (1.689, 1.693) m.
+
+We are 95% confident that the true average height for high school students in the YRBSS population is between 1.689 m and 1.693 m (about 5'7").
+
+9.  Calculate a new confidence interval for the same parameter at the 90% confidence level. Comment on the width of this interval versus the one obtained in the previous exercise.
+
+```{r CI_90_pnt_est}
+yrbss %>%
+  drop_na(height) %>%
+  specify(height ~ NULL) %>%
+  generate(reps = 1000, type = "bootstrap") %>%
+  calculate(stat = "mean") %>%
+  get_ci(level = 0.90)
+```
+
+The 90% confidence interval is approximately (1.6894, 1.6925) m (width $\approx$ 0.0031 m vs. 0.004 m for 95%).
+
+The 90% interval is narrower than the 95% interval, as expected: a lower confidence level requires a smaller margin of error to achieve the desired coverage probability.
+
+10.  Conduct a hypothesis test evaluating whether the average height is different for those who exercise at least three times a week and those who don't.
+
+
+Let $\mu_{ye} = average height (m)$ for students physically active $\ge3$ days/week.
+
+Let $\mu_{no} = average height (m)$ for students physically active $<3$ days/week.
+
+$H_0: \mu_{yes} - \mu_{no} = 0$
+
+$H_a: \mu_{yes} - \mu_{no} \neq 0$
+
+
+```{r avg_wght}
+obs_diff_h <- yrbss %>%
+  drop_na(height, physical_3plus) %>%
+  specify(height ~ physical_3plus) %>%
+  calculate(stat = "diff in means", order = c("yes", "no"))
+
+null_dist_h <- yrbss %>%
+  drop_na(height, physical_3plus) %>%
+  specify(height ~ physical_3plus) %>%
+  hypothesize(null = "independence") %>%
+  generate(reps = 1000, type = "permute") %>%
+  calculate(stat = "diff in means", order = c("yes", "no"))
+
+null_dist_h %>%
+  get_p_value(obs_stat = obs_diff_h, direction = "two_sided")
+```
+
+The observed difference is small ($\approx$ 0.002 m, with "yes" slightly taller), but the two-sided p-value $<$ 0.05. With $\alpha$ = 0.05, we reject $H_0$. There is statistically significant evidence of a difference in average heights between the groups. 
+
+11.  Now, a non-inference task: Determine the number of different options there are in the dataset for the `hours_tv_per_school_day` there are.
+
+```{r hours_tv_per_school_day}
+unique(yrbss$hours_tv_per_school_day)
+```
+
+There are 7 distinct options: "0", "less than 1", "1", "2", "3", "4", "5 or more", and "do not watch TV on a school night".
+
+12. Come up with a research question evaluating the relationship between height or weight and sleep. Formulate the question in a way that it can be answered using a hypothesis test and/or a confidence interval. Report the statistical results, and also provide an explanation in plain language. Be sure to check all assumptions, state your $\alpha$ level, and conclude in context.
+
+Research question: Is there a difference in average height between high school students who get less than 7 hours of sleep on school nights versus those who get 7 or more hours?
+
+We create a binary sleep variable:
+
+```{r sleep_var}
+yrbss <- yrbss %>%
+  mutate(sleep_7plus = ifelse(school_night_hours_sleep >= 7, "yes", "no"))
+```
+
+
+Let $\mu_{yes} = average height (m)$, for students sleeping $\ge$ 7 hours/night.
+
+Let $\mu_{no} = average height (m)$ for students sleeping $<7$ hours/night.
+
+$H_0: \mu_{yes} - \mu_{no} = 0$
+
+$H_a: \mu_{yes} - \mu_{no} \neq 0$
+
+$\alpha = 0.05$
+
+
+Assumptions check:
+
+Random: Satisfied (YRBSS design).
+
+Independence: Satisfied.
+
+Normality/large sample: Satisfied (group n > 1,000 each; exact sizes via summarise(n = n()) after drop_na(height, sleep_7plus)).
+
+```{r height_sleep}
+obs_diff_s <- yrbss %>%
+  drop_na(height, sleep_7plus) %>%
+  specify(height ~ sleep_7plus) %>%
+  calculate(stat = "diff in means", order = c("yes", "no"))
+
+null_dist_s <- yrbss %>%
+  drop_na(height, sleep_7plus) %>%
+  specify(height ~ sleep_7plus) %>%
+  hypothesize(null = "independence") %>%
+  generate(reps = 1000, type = "permute") %>%
+  calculate(stat = "diff in means", order = c("yes", "no"))
+
+null_dist_s %>%
+  get_p_value(obs_stat = obs_diff_s, direction = "two_sided")
+```
+
+Observed difference ($\mu_{yes} - \mu_{no}$) $\approx$ 0.007 m (shorter for $\ge7$ hours group). Two-sided p-value $\approx$ 0.05.
+
+For the 95% CI (bootstrap, 1,000 reps; same as Q7 but for height ~ sleep_7plus, order = c("no", "yes")):
+
+```{r yrssb}
+yrbss %>%
+  drop_na(height, sleep_7plus) %>%
+  specify(height ~ sleep_7plus) %>%
+  generate(reps = 1000, type = "bootstrap") %>%
+  calculate(stat = "diff in means", order = c("no", "yes")) %>%
+  get_ci(level = 0.95)
+```
+
+95% CI $\approx$ (-0.082, 0.068) m.
+
+At $\alpha$ = 0.05, the p-value is right at the threshold, so we fail to reject H_0 (barely no strong evidence of a difference). The 95% CI includes 0, suggesting the true average height difference could plausibly be zero (or very small, < 8 cm). In context, sleep duration doesn't appear to meaningfully relate to height in this YRBSS sample any tiny observed difference (shorter sleepers slightly taller by ~0.7 cm) is likely due to chance or uncontrolled factors like age/gender, not causation. More sleep might benefit health overall, but height isn't a key differentiating factor here.
+
+
+* * *

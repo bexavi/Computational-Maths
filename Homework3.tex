@@ -1,0 +1,320 @@
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{geometry}
+\usepackage{float} 
+\usepackage{array} % For better table formatting
+
+\title{DAV5300 - Computational Math and Statistics\\ Homework 5}
+\author{Bekithemba Nkomo}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Dice rolls }
+
+If you roll a pair of fair dice, what is the probability of
+\\
+(a) getting a sum of 1?\\
+
+Answer:
+
+There are 6 faces on each die, so total outcomes is $6 \times 6 = 36$.\\
+
+The smallest sum is 1+1=2, so there are 0 ways to get a sum of 1.\\
+
+Probability = $\frac{0}{36} = 0$.
+\\
+\\
+(b) getting a sum of 5?\\
+
+Answer:
+
+Ways to get 5: (1,4), (2,3), (3,2), (4,1). These are four ways.\\
+
+Probability = $\frac{4}{36} = \frac{1}{9}$.
+\\
+\\
+(c) getting a sum of 12?\\
+
+Answer: 
+
+Ways to get 12: (6,6). That is one way.\\
+
+Probability = $\frac{1}{36}$.
+
+\section{Poverty and language}
+
+The 2010 American Community Survey estimates that 14.6\% of Americans live below the poverty line, 20.7\% speak a language other than English (foreign language) at home, and 4.2\% fall into both categories.
+\\
+\\
+(a) Are living below the poverty line and speaking a foreign language at home disjoint?\\
+
+Answer:
+
+No, because there is an overlap of 4.2\%, which is greater than 0.
+\\
+\\
+(b) Draw a Venn diagram summarizing the variables and their associated probabilities.\\
+
+Answer: 
+
+Only poverty: 14.6\% - 4.2\% = 10.4\%\\
+
+Only foreign language: 20.7\% - 4.2\% = 16.5\%\\
+
+Both: 4.2\%\\
+
+Neither: 100\% - (10.4\% + 16.5\% + 4.2\%) = 68.9\%\\
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{Venn.png}
+    \caption{ Venn Diagram.}
+    \label{fig:Venn}
+\end{figure}
+
+(c) What percent of Americans live below the poverty line and only speak English at home?\\
+
+Answer:
+
+Below poverty and English = only poverty = 10.4\%.
+\\
+\\
+(d) What percent of Americans live below the poverty line or speak a foreign language at home?\\
+
+Answer:
+
+P(poverty or foreign) = 14.6\% + 20.7\% - 4.2\% = 31.1\%.
+\\
+\\
+(e) What percent of Americans live above the poverty line and only speak English at home?\\
+
+Answer:
+Above poverty = 100\% - 14.6\% = 85.4\%\\
+
+Only English = 100\% - 20.7\% = 79.3\%\\
+
+From the Venn diagram, neither which is above poverty and only English = 68.9\%.
+\\
+\\
+(f) Is the event that someone lives below the poverty line independent of the event that the person speaks a foreign language at home?\\
+
+Answer:
+
+We check if P(both) = P(poverty) $\times$ P(foreign):\\
+
+0.042 =? 0.146 $\times$ 0.207 = 0.030222\\
+
+Since 0.042 $\neq$ 0.030222, they are not independent.
+
+\section{Assortative mating }
+
+The table summarizes eye colors of 204 Scandinavian men and their female partners.
+\\
+
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+ & Blue & Brown & Green & Total \\
+\hline
+Blue & 78 & 23 & 13 & 114 \\
+\hline
+Brown & 19 & 23 & 12 & 54 \\
+\hline
+Green & 11 & 9 & 16 & 36 \\
+\hline
+Total & 108 & 55 & 41 & 204 \\
+\hline
+\end{tabular}
+\\
+\\
+(a) What is the probability that a randomly chosen male respondent or his partner has blue eyes?\\
+
+Answer:
+
+P(at least one blue) = 1 - P(neither blue)\\
+
+Neither blue: For male brown, partner non-blue = 23 + 12 = 35; for male green, 9 + 16 = 25.\\
+
+Total neither = 35 + 25 = 60\\
+
+P(neither) = $\frac{60}{204}$\\
+
+P(at least one) = $1 - \frac{60}{204} = \frac{144}{204} = \frac{12}{17} \approx 0.7059$.
+\\
+\\
+(b) What is the probability that a randomly chosen male respondent with blue eyes has a partner with blue eyes?\\
+
+Answer:
+
+P(partner blue $|$ male blue) = $\frac{78}{114} = \frac{13}{19} \approx 0.684$.
+\\
+\\
+(c) What is the probability that a randomly chosen male respondent with brown eyes has a partner with blue eyes? What about the probability of a randomly chosen male respondent with green eyes having a partner with blue eyes?\\
+
+Answer:
+
+P(partner blue $|$ male brown) = $\frac{19}{54} \approx 0.352$.\\
+
+P(partner blue $|$ male green) = $\frac{11}{36} \approx 0.306$.
+\\
+\\
+(d) Does it appear that the eye colors of male respondents and their partners are independent? Explain your reasoning.\\
+
+Answer:
+
+No, because P(partner blue $|$ male blue) = $\frac{13}{19} \approx 0.684$ while P(partner blue) = $\frac{108}{204} \approx 0.529$. 
+The conditional probability differs from the marginal, indicating assortative mating where similar eye colors pair more often.\\
+
+\newpage
+
+\section{Books on a bookshelf }
+
+The table shows the distribution of books on a bookcase.
+\\
+\\
+\begin{tabular}{|c|c|c|c|}
+\hline
+ & Hardcover & Paperback & Total \\
+\hline
+Fiction & 13 & 59 & 72 \\
+\hline
+Nonfiction & 15 & 8 & 23 \\
+\hline
+Total & 28 & 67 & 95 \\
+\hline
+\end{tabular}
+\\
+\\
+(a) Find the probability of drawing a hardcover book first then a paperback fiction book second when drawing without replacement.\\
+
+Answer:
+
+P(first hardcover) = $\frac{28}{95}$\\
+
+P(second paperback fiction | first hardcover) = $\frac{59}{94}$\\
+
+So, P = $\frac{28}{95} \times \frac{59}{94} = \frac{1652}{8930} \approx 0.185$.
+\\
+\\
+(b) Determine the probability of drawing a fiction book first and then a hardcover book second, when drawing without replacement.\\
+
+Answer:
+
+P(first fiction) = $\frac{72}{95}$\\
+
+Condition on type: P(first fiction hardcover) = $\frac{13}{95}$, then P(second hardcover) = $\frac{27}{94}$\\
+
+P(first fiction paperback) = $\frac{59}{95}$, then P(second hardcover) = $\frac{28}{94}$\\
+
+Total P = $\frac{13}{95} \times \frac{27}{94} + \frac{59}{95} \times \frac{28}{94} = \frac{351}{8930} + \frac{1652}{8930} = \frac{2003}{8930} \approx 0.224$.
+\\
+\\
+(c) Calculate the probability of the scenario in part (b), except this time complete the calculations under the scenario where the first book is placed back on the bookcase before randomly drawing the second book.\\
+
+Answer:
+
+With replacement: P(first fiction) $\times$ P(second hardcover) = $\frac{72}{95} \times \frac{28}{95} = \frac{2016}{9025} \approx 0.223$.
+\\
+\\
+(d) The final answers to parts (b) and (c) are very similar. Explain why this is the case.\\
+
+Answer:
+
+The total number of books is large (95), so removing one book slightly changes the probability, making without replacement similar to with replacement.
+
+\newpage
+
+\section{Baggage fees}
+
+54\% have 0 bags (\$0), 34\% have 1 (\$25), 12\% have 2 (\$60).\\
+\\
+(a) Build a probability model, compute the average revenue per passenger, and compute the corresponding standard deviation.\\
+
+Answer:
+
+
+\begin{tabular}{c|c|c}
+R & P(R) & \\
+\hline
+0 & 0.54 & \\
+25 & 0.34 & \\
+60 & 0.12 & \\
+\end{tabular}
+\\
+
+Mean $\mu = 0 \times 0.54 + 25 \times 0.34 + 60 \times 0.12 = 0 + 8.5 + 7.2 = 15.7$\\
+
+E[R$^2$] = $0^2 \times 0.54 + 25^2 \times 0.34 + 60^2 \times 0.12 = 0 + 212.5 + 432 = 644.5$\\
+
+Var(R) = 644.5 - 15.7$^2 = 644.5 - 246.49 = 398.01$\\
+
+SD = $\sqrt{398.01} \approx 19.95$.
+\\
+\\
+(b) About how much revenue should the airline expect for a flight of 120 passengers? With what standard deviation? Note any assumptions you make and if you think they are justified.\\
+
+Answer:
+
+Expected total = $120 \times 15.7 = 1884$.\\
+
+SD total = $\sqrt{120} \times 19.95 \approx 10.95 \times 19.95 \approx 218.5$.\\
+\\
+\\
+Assumptions: Baggage choices are independent, and percentages apply to this flight. These are justified as a reasonable approximation for large n, with negligible of more than two bags as stated
+
+\section{Income and gender }
+
+The relative frequency table:
+
+\begin{tabular}{l|c}
+Income & Total \\
+\hline
+\$1 to \$9,999 or loss & 2.2\% \\
+\$10,000 to \$14,999 & 4.7\% \\
+\$15,000 to \$24,999 & 15.8\% \\
+\$25,000 to \$34,999 & 18.3\% \\
+\$35,000 to \$49,999 & 21.2\% \\
+\$50,000 to \$64,999 & 13.9\% \\
+\$65,000 to \$74,999 & 5.8\% \\
+\$75,000 to \$99,999 & 8.4\% \\
+\$100,000 or more & 9.7\% \\
+\end{tabular}
+\\
+\\
+(a) Describe the distribution of total personal income.\\
+
+Answer:
+
+Right-skewed: Most (62.2\%) earn less than \$50,000, with fewer in higher brackets.
+\\
+\\
+(b) What is the probability that a randomly chosen US resident makes less than \$50,000 per year?\\
+
+Answer:
+
+2.2 + 4.7 + 15.8 + 18.3 + 21.2 = 62.2\%.
+\\
+\\
+(c) What is the probability that a randomly chosen US resident makes less than \$50,000 per year and is female? Note any assumptions you make.\\
+
+Answer:
+
+Assuming that independence: $0.622 \times 0.41 = 0.255$ or 25.5\%.
+\\
+\\
+(d) The same data source indicates that 71.8\% of females make less than \$50,000 per year. Use this value to determine whether or not the assumption you made in part (c) is valid.\\
+
+Answer:
+
+P( $<$50k and female) = $0.718 \times 0.41 \approx 0.294$ or 29.4\%.\\
+
+Since 25.5\% $\neq$ 29.4\%, the independence assumption is invalid; gender affects income.
+
+\end{document}

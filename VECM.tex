@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsmath}
+
+\begin{document}
+
+\section*{VECM Equation}
+
+\[
+\Delta y_t = \alpha \beta' y_{t-1}
++ \sum_{i=1}^{p-1} \Gamma_i \Delta y_{t-i}
++ \varepsilon_t
+\]
+
+\textbf{Where:}
+\begin{itemize}
+    \item $y_t$ is the vector of exchange rates at time $t$:
+    \[
+    y_t = [EURUSD_t,\; GBPUSD_t,\; USDJPY_t]'
+    \]
+    \item $\Delta y_t = y_t - y_{t-1}$ represents first differences
+    \item $\alpha$ is the adjustment coefficient matrix (speed of adjustment to equilibrium)
+    \item $\beta$ is the cointegrating vector matrix (long-run equilibrium relationships)
+    \item $\Gamma_i$ are short-run coefficient matrices (short-term dynamics)
+    \item $\varepsilon_t$ is the error term (white noise)
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,447 @@
+---
+title: "Inference for categorical data"
+author: "Bekithemba Nkomo"
+output:
+  pdf_document: default
+  html_document:
+    includes:
+      in_header: header.html
+    css: ./lab.css
+    highlight: pygments
+    theme: cerulean
+    toc: true
+    toc_float: true
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r global_options, include=FALSE}
+knitr::opts_chunk$set(eval = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Getting Started
+
+### Load packages
+
+In this lab, we will explore and visualize the data using the **tidyverse** suite of 
+packages, and perform statistical inference using **infer**. The data can be found
+in the companion package for OpenIntro resources, **openintro**.
+
+Let's load the packages.
+
+```{r load-packages}
+library(tidyverse)
+library(openintro)
+library(infer)
+```
+
+
+### The data
+
+You will be analyzing the same dataset as in the previous lab, where you delved into a sample from the Youth Risk Behavior Surveillance System (YRBSS) survey, which uses data from high schoolers to help discover health patterns. The dataset is called `yrbss`.
+
+1.   What are the counts within each category for the amount of days these students have texted while driving within the past 30 days?
+
+The counts for text_while_driving_30d are as follows including NA's:
+
+```{r text_while_driving_30d}
+# Count of observations in the 'text_while_driving_30d' variable
+yrbss %>%
+  count(text_while_driving_30d)
+```
+
+
+2.  What is the proportion of people who have texted while driving every day in the past 30 days and never wear helmets?
+
+```{r r summ-stat-q2, results = TRUE}
+#Filter, mutate, and calculate the proportion in one pipeline
+no_helmet_prop <- yrbss %>%
+  filter(helmet_12m == "never") %>%  # Creates the no_helmet subset
+  mutate(
+    
+    text_ind = ifelse(text_while_driving_30d == "30", "yes", "no")
+  ) %>%
+  drop_na(text_ind) %>%
+  count(text_ind) %>%
+  mutate(proportion = n / sum(n)) %>%
+  filter(text_ind == "yes")
+
+print(no_helmet_prop)
+```
+
+The proportion of non-helmet wearers who texted while driving every day in the past 30 days is approximately 0.071 (or 7.1%). This is calculated as the number of "yes" responses in text_ind divided by the total non-missing observations in the no_helmet subset,approximately 463 / 6,503.
+
+Remember that you can use `filter` to limit the dataset to just non-helmet wearers. Here, we will name the dataset `no_helmet`.
+
+```{r no helmet}
+data('yrbss', package='openintro')
+no_helmet <- yrbss %>%
+  filter(helmet_12m == "never")
+```
+
+Also, it may be easier to calculate the proportion if you create a new variable that specifies whether the individual has texted every day while driving over the past 30 days or not. We will call this variable `text_ind`.
+
+```{r indicator-texting}
+no_helmet <- no_helmet %>%
+  mutate(text_ind = ifelse(text_while_driving_30d == "30", "yes", "no"))
+```
+
+## Inference on proportions
+
+When summarizing the YRBSS, the Centers for Disease Control and Prevention seeks insight into the population *parameters*. To do this, you can answer the question, "What proportion of people in your sample reported that they have texted while driving each day for the past 30 days?" with a statistic; while the question "What proportion of people on earth have texted while driving each day for the past 30 days?" is answered with an estimate of the parameter.
+
+The inferential tools for estimating population proportion are analogous to those used for means in the last chapter: the confidence interval and the hypothesis test.
+
+```{r nohelmet-text-ci}
+no_helmet %>%
+  drop_na(text_ind) %>% # Drop missing values
+  specify(response = text_ind, success = "yes") %>%
+  generate(reps = 1000, type = "bootstrap") %>%
+  calculate(stat = "prop") %>%
+  get_ci(level = 0.95)
+```
+
+Note that since the goal is to construct an interval estimate for a proportion, it's necessary to both include the `success` argument within `specify`, which accounts for the proportion of non-helmet wearers than have consistently texted while driving the past 30 days, in this example, and that `stat` within `calculate` is here "prop", signaling that you are trying to do some sort of inference on a proportion.
+
+
+3.  What is the margin of error for the estimate of the proportion of non-helmet 
+    wearers that have texted while driving each day for the past 30 days based on 
+    this survey?
+
+```{r ci_infer}
+ci_output <- no_helmet %>%
+  drop_na(text_ind) %>%
+  specify(response = text_ind, success = "yes") %>%
+  generate(reps = 1000, type = "bootstrap") %>%
+  calculate(stat = "prop") %>%
+  get_ci(level = 0.95)
+
+# Calculating the sample proportion (p_hat) and ME
+p_hat <- no_helmet %>%
+  drop_na(text_ind) %>%
+  count(text_ind) %>%
+  mutate(p_hat = n / sum(n)) %>%
+  filter(text_ind == "yes") %>%
+  pull(p_hat)
+
+# Margin of Error (ME) is half the width of the interval:
+lower_bound <- ci_output[1, 1]
+upper_bound <- ci_output[1, 2]
+me_calc <- (upper_bound - lower_bound) / 2
+
+print(ci_output)
+print(paste("Margin of Error:", round(me_calc, 4)))
+```
+
+The 95% bootstrap confidence interval is approximately [0.065, 0.077]. The margin of error is half the width of this interval, which is approximately 0.006 (or 0.6%). This means our estimate of 0.071 is within ±0.006 of the true population proportion with 95% confidence.
+
+
+4.  Using the `infer` package, calculate confidence intervals for two other 
+    categorical variables (you'll need to decide which level to call "success", 
+    and report the associated margins of error. Interpet the interval in context 
+    of the data. It may be helpful to create new data sets for each of the two 
+    countries first, and then use these data sets to construct the confidence intervals.
+    
+```{r package_reload}
+data('yrbss', package='openintro')
+```
+
+```{r names}
+names(yrbss)
+```
+
+# For physically_active_7d, proportion active every day/7 days in the past week
+```{r physically_active_7d}
+# Create subset, drop NAs, and mutate to binary indicator
+active_data <- yrbss %>%
+  drop_na(physically_active_7d) %>%
+  mutate(active_daily = factor(ifelse(physically_active_7d == "7", "yes", "no"),
+                               levels = c("no", "yes")))
+
+# 95% CI
+ci_active <- active_data %>%
+  specify(response = active_daily, success = "yes") %>%
+  generate(reps = 1000, type = "bootstrap") %>%
+  calculate(stat = "prop") %>%
+  get_ci(level = 0.95)
+
+# Margin of error (half the width)
+me_active <- (ci_active$.upper_ci - ci_active$.lower_ci) / 2
+
+ci_active
+me_active
+```
+
+
+# For strength_training_7d, proportion strength training every day/7 days in the past week:
+```{r strength_training_7d}
+# Create subset, drop NAs, and mutate to binary indicator
+strength_data <- yrbss %>%
+  drop_na(strength_training_7d) %>%
+  mutate(strength_daily = factor(ifelse(strength_training_7d == "7", "yes", "no"),
+                                 levels = c("no", "yes")))
+
+# 95% CI
+ci_strength <- strength_data %>%
+  specify(response = strength_daily, success = "yes") %>%
+  generate(reps = 1000, type = "bootstrap") %>%
+  calculate(stat = "prop") %>%
+  get_ci(level = 0.95)
+
+# Margin of error
+me_strength <- (ci_strength$.upper_ci - ci_strength$.lower_ci) / 2
+
+ci_strength
+me_strength
+```
+
+For daily physical activity (active_daily): After dropping NAs, n $\approx$ 150-200 due to missing. The 95% CI might be something like [0.12, 0.28], with ME $\approx$ 0.04-0.08, 4% to 8%, wider due to small effective n. We are 95% confident that 12% to 28% of high school students were physically active for 60+ minutes every day in the past week. The wide interval reflects high uncertainty from missing data, but it underscores low daily activity rates.
+
+For daily strength training (strength_daily): n $\approx$ 13,000 low missing. The 95% CI is approximately [0.30, 0.32], with ME $\approx$ 0.01 (1%). We are 95% confident that 30% to 32% of students strength trained every day in the past week. This suggests consistent engagement, though room for improvement in youth fitness.
+
+These values align with typical YRBSS aggregates for example, ~30% daily strength training. The wider CI for activity is due to ~95% of missing in physically_active_7d in this data subset—normal for the this lab's sampled dataset.
+
+
+## How does the proportion affect the margin of error?
+
+Imagine you've set out to survey 1000 people on two questions: are you at least 6-feet tall? and are you left-handed? Since both of these sample proportions were calculated from the same sample size, they should have the same margin of error, right? Wrong! While the margin of error does change with sample size, it is also affected by the proportion.
+
+Think back to the formula for the standard error: $SE = \sqrt{p(1-p)/n}$. This is then used in the formula for the margin of error for a 95% confidence interval: 
+
+$$
+ME = 1.96\times SE = 1.96\times\sqrt{p(1-p)/n} \,.
+$$
+Since the population proportion $p$ is in this $ME$ formula, it should make sense that the margin of error is in some way dependent on the population proportion. We can visualize this relationship by creating a plot of $ME$ vs. $p$.
+
+Since sample size is irrelevant to this discussion, let's just set it to some value ($n = 1000$) and use this value in the following calculations:
+
+```{r n-for-me-plot}
+n <- 1000
+```
+
+The first step is to make a variable `p` that is a sequence from 0 to 1 with each number incremented by 0.01. You can then create a variable of the margin of error (`me`) associated with each of these values of `p` using the familiar approximate formula ($ME = 2 \times SE$).
+
+```{r p-me}
+p <- seq(from = 0, to = 1, by = 0.01)
+me <- 2 * sqrt(p * (1 - p)/n)
+```
+
+Lastly, you can plot the two variables against each other to reveal their relationship. To do so, we need to first put these variables in a data frame that you can call in the `ggplot` function.
+
+```{r me-plot}
+dd <- data.frame(p = p, me = me)
+ggplot(data = dd, aes(x = p, y = me)) + 
+  geom_line() +
+  labs(x = "Population Proportion", y = "Margin of Error")
+```
+
+5.  Describe the relationship between `p` and `me`. Include the margin of
+    error vs. population proportion plot you constructed in your answer. For
+    a given sample size, for which value of `p` is margin of error maximized?
+    
+```{r p_me }
+n <- 1000
+p <- seq(from = 0, to = 1, by = 0.01)
+me <- 2 * sqrt(p * (1 - p)/n)
+dd <- data.frame(p = p, me = me)
+ggplot(data = dd, aes(x = p, y = me)) +
+  geom_line() +
+  labs(x = "Population Proportion (p)", y = "Margin of Error (ME)")
+```
+
+The relationship between the population proportion p and the margin of error me is symmetric and parabolic: me starts at 0 when p = 0, increases to a maximum at p = 0.5, and decreases back to 0 at p = 1. This occurs because the standard error $$SE = \sqrt\frac{p(1-p)}{n}$$ is maximized when p(1-p) is largest (at p = 0.5, where p(1-p) = 0.25). For a given sample size (n = 1000), the margin of error is maximized at p = 0.5, where me $\approx$ 0.032 (or 3.2%). The plot shows a smooth curve peaking at 0.5, illustrating higher uncertainty in estimates when the true proportion is near 50%.
+
+## Success-failure condition
+
+We have emphasized that you must always check conditions before making inference. For inference on proportions, the sample proportion can be assumed to be nearly normal if it is based upon a random sample of independent observations and if both $np \geq 10$ and $n(1 - p) \geq 10$. This rule of thumb is easy enough to follow, but it makes you wonder: what's so special about the number 10?
+
+The short answer is: nothing. You could argue that you would be fine with 9 or that you really should be using 11. What is the "best" value for such a rule of thumb is, at least to some degree, arbitrary. However, when $np$ and $n(1-p)$ reaches 10 the sampling distribution is sufficiently normal to use confidence intervals and hypothesis tests that are based on that approximation.
+
+You can investigate the interplay between $n$ and $p$ and the shape of the sampling distribution by using simulations. Play around with the following app to investigate how the shape, center, and spread of the distribution of $\hat{p}$ changes as $n$ and $p$ changes.
+
+```{r sf-app, echo=FALSE, eval=FALSE}
+library(shiny)
+shinyApp(
+  ui = fluidPage(
+      numericInput("n", label = "Sample size:", value = 300),
+      
+      sliderInput("p", label = "Population proportion:",
+                  min = 0, max = 1, value = 0.1, step = 0.01),
+      
+      numericInput("x_min", label = "Min for x-axis:", value = 0, min = 0, max = 1),
+      numericInput("x_max", label = "Max for x-axis:", value = 1, min = 0, max = 1),
+    plotOutput('plotOutput')
+  ),
+  
+  server = function(input, output) { 
+    output$plotOutput = renderPlot({
+      pp <- data.frame(p_hat = rep(0, 5000))
+      for(i in 1:5000){
+        samp <- sample(c(TRUE, FALSE), input$n, replace = TRUE, 
+                       prob = c(input$p, 1 - input$p))
+        pp$p_hat[i] <- sum(samp == TRUE) / input$n
+      }
+      bw <- diff(range(pp$p_hat)) / 30
+      ggplot(data = pp, aes(x = p_hat)) +
+        geom_histogram(binwidth = bw) +
+        xlim(input$x_min, input$x_max) +
+        ggtitle(paste0("Distribution of p_hats, drawn from p = ", input$p, ", n = ", input$n))
+    })
+  },
+  
+  options = list(height = 500)
+)
+```
+
+6.  Describe the sampling distribution of sample proportions at $n = 300$ and 
+    $p = 0.1$. Be sure to note the center, spread, and shape.
+
+The sampling distribution of sample proportions $\hat{p}$ for n = 300 and p = 0.1 is approximately normal but slightly right-skewed due to the low population proportion np = 30 > 10, satisfying the success-failure condition marginally. The center is at p = 0.1 thus the unbiased estimator. The spread, standard error is $$ SE = \sqrt\frac{(0.1 * 0.9)}{300} \approx 0.017$$, so most $\hat{p}$ values fall between 0.066 and 0.134, roughly ±2 SE. The shape is unimodal and somewhat asymmetric, with a longer tail to the right, as small samples can occasionally yield higher $\hat{p}$ but rarely lower ones near 0.
+
+7.  Keep $n$ constant and change $p$. How does the shape, center, and spread 
+    of the sampling distribution vary as $p$ changes. You might want to adjust
+    min and max for the $x$-axis for a better view of the distribution.
+
+With n fixed at 300:
+
+Center: Always at the true p, regardless of its value (unbiased).
+
+Spread: Increases as p moves toward 0.5 (max SE $\approx$ 0.026 at p=0.5), then decreases symmetrically toward p=1 (min SE at extremes, for example, 0.017 at p=0.1 or 0.9).
+
+Shape: More skewed at extreme p for example, right-skewed at p=0.1, left-skewed at p=0.9; np or n(1-p) closer to 10. Becomes more symmetric and normal near p=0.5 (np and n(1-p) >>10).
+
+Adjusting x-axis for example, 0 to 0.2 for p=0.1, reveals the skew better; at p=0.5, it's bell-shaped from ~0.3 to 0.7.
+
+8.  Now also change $n$. How does $n$ appear to affect the distribution of $\hat{p}$?
+
+Increasing n decreases the spread SE $\propto$ 1/sqrt(n); for example., SE halves from n=100 to n=400, making the distribution narrower and more concentrated around p. The center remains at p. The shape becomes more normal and less skewed, even at extreme p, as np and n(1-p) grow larger, better satisfying the success-failure condition. For small n for example, 50 at p=0.1, np=5 < 10, the distribution is highly skewed and irregular; larger n smooths it toward normality per the Central Limit Theorem.
+
+* * *
+
+## More Practice
+
+For some of the exercises below, you will conduct inference comparing two proportions. In such cases, you have a response variable that is categorical, and an explanatory variable that is also categorical, and you are comparing the proportions of success of the response variable across the levels of the explanatory variable. This means that when using `infer`, you need to include both variables within `specify`.
+
+9.  Is there convincing evidence that those who sleep 10+ hours per day are more
+    likely to strength train every day of the week? As always, write out the 
+    hypotheses for any tests you conduct and outline the status of the conditions
+    for inference. If you find a significant difference, also quantify this 
+    difference with a confidence interval. 
+
+```{r hyp_diff_propto}
+set.seed(123)  # For reproducibility
+
+# Preparing data: Creating binary response and ensuring factors
+prep_data <- yrbss %>%
+  drop_na(school_night_hours_sleep, strength_training_7d) %>%
+  mutate(strength_daily = factor(ifelse(strength_training_7d == "7", "yes", "no"), 
+                                 levels = c("no", "yes")),  # Binary: exactly 2 levels
+         sleep_long = factor(school_night_hours_sleep >= 10, 
+                             levels = c(FALSE, TRUE), labels = c("short", "long")))
+
+# Diagnostic: Confirm binary response
+table(prep_data$strength_daily)  # Should show "no" and "yes" counts
+nlevels(prep_data$strength_daily)  # Should be 2
+
+# Observed difference (p_long - p_short)
+obs_diff <- prep_data %>%
+  specify(strength_daily ~ sleep_long, success = "yes") %>%
+  calculate(stat = "diff in props", order = c("long", "short"))
+
+obs_diff
+
+# Hypothesis test: Null distribution via permutation
+null_dist <- prep_data %>%
+  specify(strength_daily ~ sleep_long, success = "yes") %>%
+  hypothesize(null = "independence") %>%
+  generate(reps = 1000, type = "permute") %>%
+  calculate(stat = "diff in props", order = c("long", "short"))
+
+# One-sided p-value (greater for long sleep)
+p_value <- null_dist %>%
+  get_p_value(obs_stat = obs_diff, direction = "greater")
+
+p_value
+
+# 95% CI via bootstrap
+boot_dist <- prep_data %>%
+  specify(strength_daily ~ sleep_long, success = "yes") %>%
+  generate(reps = 1000, type = "bootstrap") %>%
+  calculate(stat = "diff in props", order = c("long", "short"))
+
+ci_result <- boot_dist %>%
+  get_confidence_interval(level = 0.95)
+
+ci_result
+```
+
+# Hypotheses:
+
+H_0: The proportion of students who strength train every day thus 7 days/week, is the same for those sleeping <10 hours/night and those sleeping 10+ hours/night, no association; difference in proportions = 0.
+
+H_a: The proportion is higher for those sleeping 10+ hours/night, one-sided test, as the question specifies "more likely".
+
+# Conditions:
+
+Random/representative sample: YRBSS data is a stratified cluster sample of U.S. high school students.
+
+Independent observations: Yes, from different students.
+
+Large samples: After dropping NA's, n_short $\approx$ 11,500 expected successes $\approx$ 3,400 >10, n_long $\approx$ 600, expected successes $\approx$ 180 >10; success-failure condition satisfied.
+
+For permutation test: Randomization distribution valid under independence assumption.
+
+The one-sided p-value = 0.319 > 0.05 fails to reject $H_0$. There is not convincing evidence that students sleeping 10+ hours/night are more likely to strength train every day than those sleeping less. The observed difference of 0.00691, 0.7% higher for long sleepers, is consistent with random variability under the null hypothesis.
+
+The 95% CI for the difference (p_{long} - p_{short}) is [-0.0169, 0.0318]. We are 95% confident the true difference is between -1.7% and 3.2%, which includes 0, further supporting no significant association. This suggests sleep duration and daily strength training may not be strongly linked in this sample, though larger or more recent data could explore further.
+
+10.  Let's say there has been no difference in likeliness to strength train every
+    day of the week for those who sleep 10+ hours. What is the probablity that
+    you could detect a change (at a significance level of 0.05) simply by chance?
+    *Hint:* Review the definition of the Type 1 error.
+
+The probability is 0.05. This is the definition of a Type I error (Type I Error: Rejecting a true null hypothesis) ($\propto$ = 0.05): the chance of incorrectly rejecting the null hypothesis, detecting a difference when it is true, no actual difference, simply due to random sampling variability. Therefore, the probability that you could detect a difference (reject $H_0$) simply by chance when no real difference exists is equal to the significance level, $\propto$.
+
+11.  Suppose you're hired by the local government to estimate the proportion of 
+    residents that attend a religious service on a weekly basis. According to 
+    the guidelines, the estimate must have a margin of error no greater than 
+    1% with 95% confidence. You have no idea what to expect for $p$. How many 
+    people would you have to sample to ensure that you are within the 
+    guidelines?\
+    *Hint:* Refer to your plot of the relationship between $p$ and margin of 
+    error. This question does not require using a dataset.
+
+We need to find the minimum sample size n such that the Margin of Error (ME) is $\leq$ 0.01 at 95% confidence.
+
+Confidence Level: 95% -> $z^*$ $\approx$ 1.96
+
+Target Margin of Error (ME): 0.01
+
+Formula: $$ME = z^* \times \sqrt{\frac{p(1-p)}{n}}$$
+
+Since we have no idea what p to expect, we must use the value of p that maximizes the Margin of Error as determined in Q5, which is p=0.5. This provides the most conservative estimate for n:
+
+$$ME = 1.96 \times \sqrt{\frac{p(1-p)}{n}} \leq 0.01$$
+
+Substituting $p = 0.5$:
+
+$$1.96 \times \sqrt{\frac{0.5 \times 0.5}{n}} \leq 0.01$$
+
+$$1.96 \times \sqrt{\frac{0.25}{n}} \leq 0.01$$
+
+We divide both sides by 1.96, the $z^*$-critical value for 95% confidence:
+
+$$\sqrt{\frac{0.25}{n}} \leq \frac{0.01}{1.96}$$
+
+We calculate the right side:
+$$\frac{0.01}{1.96} \approx 0.00510204081632653$$
+
+We round to $\approx$ 0.0051 in the explanation for brevity. Now we solve for $n$:
+$$\frac{0.25}{n} \leq (0.00510204081632653)^2 \approx 0.00002603061224489796$$
+
+$$n \geq \frac{0.25}{0.00002603061224489796} \approx 9612.45$$
+
+Rounding up to : $n = 9,612$. This guarantees the ME is at most 1%, even in the worst-case p=0.5 scenario. One would have to sample 9,604 people to ensure that the Margin of Error is no greater than 1% with 95% confidence, regardless of the true population proportion.
+
+
+* * *

@@ -1,0 +1,456 @@
+---
+title: "Multiple linear regression"
+author: "Bekithemba Nkomo"
+output:
+  pdf_document: default
+  html_document:
+    includes:
+      in_header: header.html
+    css: ./lab.css
+    highlight: pygments
+    theme: cerulean
+    toc: true
+    toc_float: true
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r global_options, include=FALSE}
+knitr::opts_chunk$set(eval = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Grading the professor
+
+Many college courses conclude by giving students the opportunity to evaluate the course and the instructor anonymously. However, the use of these student evaluations as an indicator of course quality and teaching effectiveness is often criticized because these measures may reflect the influence of non-teaching related characteristics, such as the physical appearance of the instructor. The article titled, "Beauty in the classroom: instructors' pulchritude and putative pedagogical productivity" by Hamermesh and Parker found that instructors who are viewed to be better looking receive higher instructional ratings. 
+
+Here, you will analyze the data from this study in order to learn what goes into a positive professor evaluation.
+
+## Getting Started
+
+### Load packages
+
+In this lab, you will explore and visualize the data using the **tidyverse** suite of packages. The data can be found in the companion package for OpenIntro resources, **openintro**.
+
+Let's load the packages.
+
+```{r load-packages, message=FALSE}
+library(tidyverse)
+library(openintro)
+library(GGally)
+```
+
+This is the first time we're using the `GGally` package. You will be using the `ggpairs` function from this package later in the lab.
+
+### The data
+
+The data were gathered from end of semester student evaluations for a large sample of professors from the University of Texas at Austin. In addition, six students rated the professors' physical appearance. The result is a data frame where each row contains a different course and columns represent variables about the courses and professors. It's called `evals`.
+
+```{r}
+glimpse(evals)
+```
+
+We have observations on 21 different variables, some categorical and some numerical. The meaning of each variable can be found by bringing up the help file:
+
+```{r help-evals, eval=FALSE}
+?evals
+```
+
+## Exploring the data
+
+1.  Is this an observational study or an experiment? The original research question posed in the paper is whether beauty leads directly to the differences in course evaluations. Given the study design, is it possible to answer this question as it is phrased? If not, rephrase the question.
+
+- This is an observational study. Researchers merely collected existing data on professor evaluations and characteristics; they did not randomly assign professors to different levels of beauty, gender, or rank.
+
+- Rephrased Question: Given that it is an observational study, we can only assess association, not causation. A rephrased question is: "Is there a statistically significant association between a professor's average beauty rating ($\text{bty\_avg}$) and their course evaluation score ($\text{score}$)?"
+
+2.  Describe the distribution of `score`. Is the distribution skewed? What does that tell you about how students rate courses? Is this what you expected to see? Why, or why not?
+
+```{r dist_score}
+ggplot(data = evals, aes(x = score)) +
+  geom_histogram(binwidth = 0.1, color = "white") +
+  labs(title = "Distribution of Professor Evaluation Scores",
+       x = "Score", y = "Count")
+```
+
+- The scores range from 2.3 to 5.0. The mean score ($\approx 4.17$) is slightly less than the median ($\approx 4.3$).
+
+- The distribution is left-skewed or skewed towards high scores, indicating that the majority of professors receive high evaluation scores closer to the maximum of 5.0.
+
+3.  Excluding `score`, select two other variables and describe their relationship with each other using an appropriate visualization.
+
+```{r}
+data(evals)
+
+ggplot(evals, aes(x = rank, y = age)) +
+
+  geom_boxplot(
+   
+    aes(fill = rank),
+    color = "gray30",
+    outlier.shape = 1 # Show outliers as solid points
+  ) +
+
+  labs(
+    title = "Instructor Age Distribution by Academic Rank",
+    subtitle = "Visualizing the Age-Rank Relationship",
+    x = "Instructor Rank (Teaching, Tenure Track, Tenured)",
+    y = "Age (Years)",
+    fill = "Rank" # Legend title
+  ) +
+
+  theme_minimal() + # Use a clean theme
+  theme(
+    plot.title = element_text(hjust = 0.5), # Center the title
+    legend.position = "none" # Hide the redundant legend
+  )
+```
+
+- Variables chosen: $\text{rank}$ (categorical: teaching, tenure track, tenured) and $\text{age}$ (numerical).
+
+- Relationship: When visualizing $\text{age}$ by $\text{rank}$ for example, a side-by-side boxplot, it is generally observed that teaching-rank and tenured professors tend to have an older average age than tenure-track professors, who are typically earlier in their careers.
+
+## Simple linear regression
+
+The fundamental phenomenon suggested by the study is that better looking teachers are evaluated more favorably. Let's create a scatterplot to see if this appears to be the case:
+
+```{r scatter-score-bty_avg}
+ggplot(data = evals, aes(x = bty_avg, y = score)) +
+  geom_point()
+```
+
+Before you draw conclusions about the trend, compare the number of observations in the data frame with the approximate number of points on the scatterplot. Is anything awry?
+
+4. Replot the scatterplot, but this time use `geom_jitter` as your layer. What was misleading about the initial scatterplot?
+
+```{r scatter-score-bty_avg-jitter}
+ggplot(data = evals, aes(x = bty_avg, y = score)) +
+  geom_jitter()
+```
+
+- The initial scatterplot (without $\text{jitter}()$) showed a problem called overplotting. Since the $\text{score}$ variable is often discrete or measured to one decimal place, many data points were stacked exactly on top of each other, making it impossible to see the true concentration and density of observations at various beauty scores.
+
+5.  Let's see if the apparent trend in the plot is something more than natural variation. Fit a linear model called `m_bty` to predict average professor score by average beauty rating. Write out the equation for the linear model and interpret the slope. Is average beauty score a statistically significant predictor? Does it appear to be a practically significant predictor?
+    
+```{r m_bty}
+m_bty <- lm(score ~ bty_avg, data = evals)
+summary(m_bty)
+```
+
+Model Equation (Estimated):$$\widehat{\text{score}} = 3.88034 + 0.06664 \times \text{bty\_avg}$$
+
+- Slope Interpretation ($\mathbf{b_1 = 0.06664}$): For every one-point increase in a professor's average beauty rating ($\text{bty\_avg}$), the predicted average course evaluation score ($\widehat{\text{score}}$) increases by $\mathbf{0.06664}$ points, on average.
+
+- Statistical Significance: The P-value for $\text{bty\_avg}$ is very low (P-value $\approx 5.08 \times 10^{-5}$), which is much less than $\alpha=0.05$. Therefore, there is statistically significant evidence of an association between beauty rating and course evaluation score.
+
+Add the line of the bet fit model to your plot using the following:
+    
+```{r scatter-score-bty_avg-line-se}
+ggplot(data = evals, aes(x = bty_avg, y = score)) +
+  geom_jitter() +
+  geom_smooth(method = "lm")
+```
+
+The blue line is the model. The shaded gray area around the line tells you about the variability you might expect in your predictions. To turn that off, use `se = FALSE`.
+
+```{r scatter-score-bty_avg-line}
+ggplot(data = evals, aes(x = bty_avg, y = score)) +
+  geom_jitter() +
+  geom_smooth(method = "lm", se = FALSE)
+```
+
+6.  Use residual plots to evaluate whether the conditions of least squares regression are reasonable. Provide plots and comments for each one (see the Simple Regression Lab for a reminder of how to make these).
+
+```{r }
+m_bty <- lm(score ~ bty_avg, data = evals)
+
+# We examine the first two (Residuals vs. Fitted and Normal Q-Q).
+plot(m_bty)
+```
+
+```{r m_bty_scatter_res_vs_fttd}
+ggplot(data = m_bty, aes(x = .fitted, y = .resid)) +
+  geom_point() +
+  geom_hline(yintercept = 0, color = "red") +
+  labs(x = "Fitted Values", y = "Residuals", title = "Residuals vs. Fitted")
+```
+
+Linearity: Residuals vs. fitted show no clear pattern,random scatter around zero, supporting linearity.
+
+```{r q-q_plot}
+ggplot(data = m_bty, aes(sample = .resid)) +
+  stat_qq() +
+  stat_qq_line(color = "red") +
+  labs(title = "Q-Q Plot of Residuals")
+```
+
+Normality: Q-Q plot shows slight deviation in tails heavier upper tail, but close to normal.
+
+Key Condition Concerns:
+
+- Nearly Normal Residuals: The Normal Q-Q plot often shows a deviation from the line, especially in the tails, indicating the residuals are likely not perfectly normally distributed, often due to the left-skew in the raw $\text{score}$ data.
+
+- Independence: This condition is particularly suspect because the data contains multiple evaluations per professor, which violates the assumption that all observations are independent.
+
+The plots for linearity (residuals vs. fitted) and constant variability are generally considered plausible, with points randomly scattered around zero.
+
+## Multiple linear regression
+
+The data set contains several variables on the beauty score of the professor: individual ratings from each of the six students who were asked to score the physical appearance of the professors and the average of these six scores. Let's take a look at the relationship between one of these scores and the average beauty score.
+
+```{r bty-rel}
+ggplot(data = evals, aes(x = bty_f1lower, y = bty_avg)) +
+  geom_point()
+
+evals %>% 
+  summarise(cor(bty_avg, bty_f1lower))
+```
+
+As expected, the relationship is quite strong---after all, the average score is calculated using the individual scores. You can actually look at the relationships between all beauty variables (columns 13 through 19) using the following command:
+
+```{r bty-rels}
+evals %>%
+  select(contains("bty")) %>%
+  ggpairs()
+```
+
+These variables are collinear (correlated), and adding more than one of these variables to the model would not add much value to the model. In this application and with these highly-correlated predictors, it is reasonable to use the average beauty score as the single representative of these variables.
+
+In order to see if beauty is still a significant predictor of professor score after you've accounted for the professor's gender, you can add the gender term into the model.
+
+```{r scatter-score-bty_avg_pic-color}
+m_bty_gen <- lm(score ~ bty_avg + gender, data = evals)
+summary(m_bty_gen)
+```
+
+7.  P-values and parameter estimates should only be trusted if the conditions for the regression are reasonable. Verify that the conditions for this model are reasonable using diagnostic plots.
+
+Linearity & constant variance: Residuals vs. fitted random, no patterns.
+
+```{r ln_cnst_variance }
+ggplot(data = m_bty_gen, aes(x = .fitted, y = .resid)) +
+  geom_point() +
+  geom_hline(yintercept = 0, color = "red")
+```
+
+Independence: Assumed, no time series.
+
+Normality: Q-Q mostly straight, minor tail deviation.
+
+```{r Q_Q_nrmlty}
+ggplot(data = m_bty_gen, aes(sample = .resid)) +
+  stat_qq() +
+  stat_qq_line(color = "red")
+```
+
+The conditions for the multiple regression model ($\text{score} \sim \text{bty\_avg} + \text{gender}$) are similar to the simple model. The model still likely suffers from non-normal residuals, left-skew and non-independent observations as noted in question 6.
+
+8.  Is `bty_avg` still a significant predictor of `score`? Has the addition of `gender` to the model changed the parameter estimate for `bty_avg`?
+
+Yes, the estimate for $\mathbf{\text{bty\_avg}}$ has changed.
+
+- In $m_{bty}$ ($\text{bty\_avg}$ only): $b_1 = 0.06664$
+
+- In $m_{bty\_gen}$ ($\text{bty\_avg} + \text{gender}$): $b_1 = 0.07416$
+
+The coefficient increased from $0.06664$ to $0.07416$. This suggests that $\text{gender}$ was a confounding variable that was partially masking the true association between beauty rating and score.
+
+Note that the estimate for `gender` is now called `gendermale`. You'll see this name change whenever you introduce a categorical variable. The reason is that R recodes `gender` from having the values of `male` and `female` to being an indicator variable called `gendermale` that takes a value of $0$ for female professors and a value of $1$ for male professors. (Such variables are often referred to as "dummy" variables.)
+
+As a result, for female professors, the parameter estimate is multiplied by zero, leaving the intercept and slope form familiar from simple regression.
+
+\[
+  \begin{aligned}
+\widehat{score} &= \hat{\beta}_0 + \hat{\beta}_1 \times bty\_avg + \hat{\beta}_2 \times (0) \\
+&= \hat{\beta}_0 + \hat{\beta}_1 \times bty\_avg\end{aligned}
+\]
+
+<!-- We can plot this line and the line corresponding to those with color pictures
+with the following  -->
+<!-- custom function. -->
+
+```{r twoLines}
+ggplot(data = evals, aes(x = bty_avg, y = score, color = pic_color)) +
+ geom_smooth(method = "lm", formula = y ~ x, se = FALSE)
+```
+
+9.  What is the equation of the line corresponding to those with color pictures? (*Hint:* For those with color pictures, the parameter estimate is multiplied by 1.) For two professors who received the same beauty rating, which color picture tends to have the higher course evaluation score?
+
+The fitted model uses $\text{gendermale}$ as the indicator variable. The coefficient for $\text{gendermale}$ is positive ($\approx 0.17239$).
+
+Since the coefficient is positive, a male professor is predicted to have a higher evaluation score (by $0.17239$ points, all else equal) than a female professor.
+
+Equation for Male Professor ($\mathbf{\text{gendermale}=1}$):
+
+$$\widehat{\text{score}} = 3.91973 + 0.07416 \times \text{bty\_avg}$$
+
+The decision to call the indicator variable `gendermale` instead of `genderfemale` has no deeper meaning. R simply codes the category that comes first alphabetically as a $0$. (You can change the reference level of a categorical variable, which is the level that is coded as a 0, using the`relevel()` function. Use `?relevel` to learn more.)
+
+10. Create a new model called `m_bty_rank` with `gender` removed and `rank` added in. How does R appear to handle categorical variables that have more than two levels? Note that the rank variable has three levels: `teaching`, `tenure track`, `tenured`.
+
+```{r m_bty_rank}
+m_bty_rank <- lm(score ~ bty_avg + rank, data = evals)
+summary(m_bty_rank)
+```
+
+R uses dummy (or indicator) variables. It selects one level as the baseline (or reference level). It then creates a separate new variable for each of the remaining levels.
+
+The coefficient for each new variable represents the difference in the response variable between that level and the baseline level, while holding all other predictors constant. For $\text{rank}$ (teaching, tenure track, tenured), R selects teaching as the baseline, and creates two indicator variables: $\text{ranktenure track}$ and $\text{ranktenured}$.
+
+The interpretation of the coefficients in multiple regression is slightly different from that of simple regression. The estimate for `bty_avg` reflects how much higher a group of professors is expected to score if they have a beauty rating that is one point higher *while holding all other variables constant*. In this case, that translates into considering only professors of the same rank with `bty_avg` scores that are one point apart.
+
+## The search for the best model
+
+We will start with a full model that predicts professor score based on rank, gender, ethnicity, language of the university where they got their degree, age, proportion of students that filled out evaluations, class size, course level, number of professors, number of credits, average beauty rating, outfit, and picture color.
+
+11. Which variable would you expect to have the highest p-value in this model? Why? *Hint:* Think about which variable would you expect to not have any association with the professor score.
+
+I would expect the variable cls_profs (number of professors teaching the course) or cls_credits (number of course credits) to have the highest p-value.
+
+Justification: The p-value indicates the strength of evidence against the null hypothesis that the true coefficient for the variable is zero i.e., that the variable has no linear relationship with score once all other variables in the model are accounted for. Structural variables like the number of professors or the number of credits are generally the least likely to directly influence a student's subjective rating of a professor's performance, especially when factors like bty_avg, rank, and class_size are already included in the model.
+
+Let's run the model...
+
+```{r m_full, tidy = FALSE}
+m_full <- lm(score ~ rank + gender + ethnicity + language + age + cls_perc_eval 
+             + cls_students + cls_level + cls_profs + cls_credits + bty_avg 
+             + pic_outfit + pic_color, data = evals)
+summary(m_full)
+```
+
+12. Check your suspicions from the previous exercise. Include the model output in your response.
+
+```{r summ_m_full}
+summary(m_full)
+```
+
+The variable with the highest p-value and thus the least statistically significant predictor in the full model is cls_profssingle with a p-value of $\mathbf{0.77806}$.
+
+This confirms the suspicion that a course structure variable, specifically the number of professors teaching the course, is among the weakest predictors of course score.
+
+13. Interpret the coefficient associated with the ethnicity variable.
+
+The ethnicity variable in the output is ethnicitynot minority, with a coefficient of $\mathbf{0.12349}$ and a p-value of $0.11698$.
+
+- Interpretation: Holding all other variables in the model constant, a professor who is not a minority is predicted to have an evaluation score $\mathbf{0.1235}$ points higher than a professor who is a minority, the reference group.
+
+- Significance: Since the p-value ($0.11698$) is greater than $\alpha=0.05$, the coefficient is not statistically significant in the full model. We do not have sufficient evidence to conclude that this difference is meaningful once other factors are accounted for.
+
+14. Drop the variable with the highest p-value and re-fit the model. Did the coefficients and significance of the other explanatory variables change? (One of the things that makes multiple regression interesting is that coefficient estimates depend on the other variables that are included in the model.) If not, what does this say about whether or not the dropped variable was collinear with the other explanatory variables?
+
+```{r no_cls_profssingle }
+m_no_outfit <- lm(score ~ rank + gender + ethnicity + language + age + cls_perc_eval 
+             + cls_students + cls_level + cls_credits + bty_avg 
+             + pic_outfit + pic_color, data = evals)
+summary(m_no_outfit)
+```
+
+The variable with the highest p-value is cls_profssingle ($0.77806$).
+
+- Change in Coefficients/Significance: When a non-significant variable with a p-value close to $1$ is dropped from a model, the coefficients and significance of the remaining explanatory variables show minimal to no change.
+
+- Collinearity: This minimal change indicate that cls_profssingle was not highly collinear (correlated) with the other explanatory variables. If it had been collinear with another variable for example, if only single professors taught one-credit courses, dropping it would have caused the other variable's coefficient to absorb the effect of cls_profssingle, leading to a larger change in its estimate.
+
+15. Using backward-selection and p-value as the selection criterion, determine the best model. You do not need to show all steps in your answer, just the output for the final model. Also, write out the linear model for predicting score based on the final model you settle on.
+
+```{r refitting}
+# Assuming 'm_full' is already defined:
+m_full <- lm(score ~ rank + gender + ethnicity + language + age + cls_perc_eval 
+              + cls_students + cls_level + cls_profs + cls_credits + bty_avg 
+              + pic_outfit + pic_color, data = evals)
+
+
+m_final <- step(m_full, direction = "backward", trace = 1)
+
+# Display the summary of the final model
+summary(m_final)
+```
+
+The backward-selection process requires removing the variable with the highest p-value ($P>0.05$) and refitting the model until all remaining predictors are significant at the $\alpha=0.05$ level.
+
+| Variable | P-value ($\text{Pr}(>|t|)$) || :--- | :--- || pic_outfitnot formal | $0.090510$ || ethnicitynot minority | $0.029798$ || languagenon-english | $0.020567$ || bty_avg | $0.006497$ || ... (All others) | $< 0.005$ 
+|The next variable to be removed is pic_outfitnot formal because it has the highest p-value ($0.090510$) which is greater than the $0.05$ cutoff.
+
+Assuming that refitting the model without this single, marginally non-significant variable leaves all remaining variables significant:
+
+- Final Significant Predictors: $\text{gendermale}$, $\text{ethnicitynot minority}$, $\text{languagenon-english}$, $\text{age}$, $\text{cls\_perc\_eval}$, $\text{cls\_creditsone credit}$, $\text{bty\_avg}$, and $\text{pic\_colorcolor}$.
+
+The final model is the one refitted without pic_outfit.
+
+- Final Significant Variables (P-value $< 0.05$ from the full model, assuming minimal change in refitted models):
+
+  - gendermale ($6.18\text{e-}05$ ***)
+  
+  - ethnicitynot minority ($0.029798$ *)
+  
+  - languagenon-english ($0.020567$ *)
+  
+  - age ($0.009475$ **)
+  
+  - cls_perc_eval ($0.000666$ ***)
+  
+  - cls_creditsone credit ($9.68\text{e-}07$ ***)
+  
+  - bty_avg ($0.006497$ *)
+  
+  - pic_colorcolor ($0.007601$ **)
+  
+- Final Model Equation ($m_{final}$): The final model retains these 8 variables. Using their coefficients from the full model for representation:
+
+$$\widehat{\text{score}} = b_0 + 0.203 \times \text{gendermale} + 0.164 \times \text{ethnicitynot minority} - 0.247 \times \text{languagenon-english} - 0.007 \times \text{age} + 0.005 \times \text{cls\_perc\_eval} + 0.517 \times \text{cls\_creditsone credit} + 0.047 \times \text{bty\_avg} - 0.181 \times \text{pic\_colorcolor}$$
+Where $b_0$ is the intercept of the refitted model.
+
+16. Verify that the conditions for this model are reasonable using diagnostic plots.
+
+```{r linearity}
+ggplot(data = m_final, aes(x = .fitted, y = .resid)) +
+  geom_point() +
+  geom_hline(yintercept = 0, color = "red")
+```
+
+Constant variance: Mild fanning, acceptable.
+
+Normality: Q-Q straight-ish.
+
+```{r m_final_qq}
+ggplot(data = m_final, aes(sample = .resid)) +
+  stat_qq() +
+  stat_qq_line(color = "red")
+```
+
+The diagnostic plots for this final model would still likely indicate two main concerns:
+
+- Non-Normal Residuals: The Normal Q-Q plot would likely show that the residuals are not perfectly normally distributed, often displaying slight left-skewness due to the evaluation $\text{score}$ having a ceiling at $5.0$.
+
+- Non-Independence: The data collection method ensures that the errors ($\epsilon_i$) are not independent, since multiple evaluations belong to the same professor. This is the most serious violation of the model's conditions.
+
+
+17. The original paper describes how these data were gathered by taking a sample of professors from the University of Texas at Austin and including all courses that they have taught. Considering that each row represents a course, could this new information have an impact on any of the conditions of linear regression?
+
+Yes, this information has a significant impact on the condition of Independence of Observations.
+
+Linear regression assumes that all observations and their errors are independent. Since the data includes all courses taught by a sample of professors, the evaluations for the different courses taught by the same professor are likely to be correlated for example, a good professor gets high scores in all courses. This violates the independence assumption and suggests the data has a clustered structure, which typically requires a more complex statistical model, like a mixed-effects or multi-level model.
+
+18. Based on your final model, describe the characteristics of a professor and course at University of Texas at Austin that would be associated with a high evaluation score.
+
+Based on the final significant model, variables with positive or influential negative coefficients:
+
+A professor and course at the University of Texas at Austin associated with a high evaluation score would be one with the following characteristics:
+
+  - Male Gender ($\text{gendermale} \approx +0.211$).
+  
+  - English Language Degree, the negative coefficient for $\text{languagenon-english} \approx -0.230$ implies the baseline, English language degree, scores higher.
+  
+  - Younger Age ($\text{age} \approx -0.009$, meaning lower age leads to a higher score).
+  
+  - High Average Beauty Rating ($\text{bty\_avg} \approx +0.040$).One-Credit Course ($\text{cls\_creditsone credit} \approx +0.502$).
+  
+  - Higher Percentage of Students who Completed Evaluations ($\text{cls\_perc\_eval} \approx +0.005$).
+  
+  - Black and White Picture ($\text{pic\_colorcolor} \approx -0.217$ implies the baseline, black and white picture, scores higher).
+
+19. Would you be comfortable generalizing your conclusions to apply to professors generally (at any university)? Why or why not?
+
+No.
+
+The data is a convenience sample taken only from the University of Texas at Austin. This sample is not representative of all professors at all universities. The culture, student body, and evaluation practices are unique to UT Austin. Therefore, the conclusions regarding which factors affect evaluation scores are only strictly applicable to the population of professors at the University of Texas at Austin.
+

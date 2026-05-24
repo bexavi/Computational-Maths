@@ -1,0 +1,359 @@
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{geometry}
+\usepackage{float} 
+\usepackage{array} % For better table formatting
+
+\title{DAV5300 - Computational Math and Statistics\\ Homework 5}
+\author{Bekithemba Nkomo}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Heights of adults}
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{hoa.png}
+    \caption{ Height of Adults.}
+    \label{fig:hoa}
+\end{figure}
+
+(a) What is the point estimate for the average height of active individuals? What about the median?
+\\
+\\
+Answer:
+\\
+Point estimate for the average height is the sample mean. Looking at the histogram, it looks centered around 170-175 cm, so I estimate the mean as 172 cm. The median, since the distribution is symmetric, should be close to the mean, so I estimate it as 172 cm too. There are 6 faces on each die, so total outcomes is $6 \times 6 = 36$.
+\\
+\\
+(b) What is the point estimate for the standard deviation of the heights of active individuals? What about the IQR?
+\\
+\\
+Answer:
+\\
+Point estimate for the standard deviation: The range is 200 - 150 = 50 cm. For a normal distribution, 95\% of data is within 2 SDs, so 50 / 4 = 12.5 cm. I will use 12 cm. For IQR, it is about 1.35 × SD = 1.35 × 12 = 16.2 cm, so I estimate 16 cm.
+\\
+\\
+(c) Is a person who is 1m 80cm (180 cm) tall considered unusually tall? And is a person who is 1m 55cm(155cm) considered unusually short? Explain your reasoning.
+\\
+\\
+Answer:
+\\
+For 180 cm: 180 - 172 = 8 cm, 2 SDs = 2 × 12 = 24 cm. Since 8 $<$ 24, it is not unusually tall. For 155 cm: 172 - 155 = 17 cm, 2 SDs below = 172 - 24 = 148 cm. Since 155 $>$ 148 but close, and more than 1.5 SDs ($17 / 12 \approx 1.42$), I would say it is unusually short.
+\\
+\\
+Reasoning: Using the 2 SD rule. 180 cm is close to the mean, but 155 cm is on the lower tail, so it stands out.
+\\
+\\
+(d) The researchers take another random sample of physically active individuals. Would you expect the mean and the standard deviation of this new sample to be the ones given above? Explain your reasoning.
+\\
+\\
+Answer:
+\\
+No, the mean and SD will not be exactly 172 cm and 12 cm in a new sample due to sampling variability. They should be close but differ slightly.
+\\
+\\
+Reasoning: Sampling variability means each sample gives a slightly different estimate unless the population is super small.
+\\
+\\
+(e) The sample means obtained are point estimates for the mean height of all active individuals, if the sample of individuals is equivalent to a simple random sample. What measure do we use to quantify the variability of such an estimate (Hint: recall that SDx = $\frac{\sigma }{\sqrt {n}}$)? Compute this quantity using the data from the original sample under the condition that the data are a simple random sample.
+\\
+\\
+Answer:
+\\
+The measure is the standard error (SE) = SD / \(\sqrt{n}\). 
+\\Using SD = 12 cm, n = 507: \(\sqrt{507} \approx 22.5\),
+\\ 
+SE = $12 / 22.5 \approx 0.533 cm$.
+\\
+\\
+So, SE is about 0.53 cm.
+
+\newpage
+
+\section{Thanksgiving Spending, Part I}
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{spending.png}
+    \caption{ Spending.}
+    \label{fig:spending}
+\end{figure}
+
+(a) We are 95\% confident that the average spending of these 436 American adults is between \$80.31 and \$89.11.
+\\
+\\
+Answer:
+\\
+False. We are 95\% confident that the population mean is between \$80.31 and \$89.11, not the sample mean which is fixed at \$84.71 for these 436 adults.
+\\
+\\
+(b) This confidence interval is not valid since the distribution of spending in the sample is right skewed.
+\\
+\\
+Answer: 
+\\
+False. The confidence interval is valid because the sample size is large n=436, so by the Central Limit Theorem, the sampling distribution is approximately normal even if the sample data is skewed.
+\\
+\\
+(c) 95\% of random samples have a sample mean between \$80.31 and \$89.11.
+\\
+\\
+Answer: 
+\\
+False. 95\% of confidence intervals from random samples will contain the true population mean, but it's not that 95\% of samples have means in this specific interval.
+\\
+\\
+(d) We are 95\% confident that the average spending of all American adults is between \$80.31 and \$89.11.
+\\
+\\
+Answer: 
+\\
+True. This is the correct interpretation of the 95\% confidence interval for the population mean.
+\\
+\\
+e) A 90\% confidence interval would be narrower than the 95\% confidence interval since we don’t need to
+be as sure about our estimate.
+\\
+\\
+Answer: 
+\\
+True. A 90\% confidence interval requires less certainty, so it would be narrower than the 95\% interval.
+\\
+\\
+(f) In order to decrease the margin of error of a 95\% confidence interval to a third of what it is now, we
+would need to use a sample 3 times larger.
+\\
+\\
+Answer: 
+\\
+False. The margin of error is proportional to $1/\sqrt{n}$, so to reduce it to one-third, we need to increase n by a factor of 9 since $1/\sqrt{9} = 1/3$.
+\\
+\\
+(g) The margin of error is 4.4.
+\\
+\\
+Answer: 
+\\
+True. The margin of error is half the width of the interval:
+$$\frac{89.11 - 80.31}{2} = 4.4$$
+
+\newpage
+
+\section{Gifted Children, Part I}
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{age.png}
+    \caption{ Age child first counted to 10 (in months).}
+    \label{fig:age}
+\end{figure}
+
+(a) Are conditions for inference satisfied?
+\\
+\\
+Answer:
+\\
+Conditions for inference: The sample is random, n=36 is reasonably large, and the histogram looks approximately normal (no strong skew or outliers), so yes, conditions are satisfied for t-procedures.
+\\
+\\
+(b) Suppose you read online that children first count to 10 successfully when they are 32 months old, on average. Perform a hypothesis test to evaluate if these data provide convincing evidence that the average age at which gifted children fist count to 10 successfully is less than the general average of 32 months. Use a significance level of 0.10.
+\\
+\\
+Answer:
+\\
+Hypotheses: $ H_0: \mu = 32 $, $ H_A: \mu < 32 $, $\alpha = 0.10$.
+\\
+\\
+Standard error: $ SE = \frac{4.31}{\sqrt{36}} \approx 0.718 $.
+\\
+\\
+Test statistic:
+$$t = \frac{30.69 - 32}{0.718} \approx -1.824 \quad (df = 35)$$
+\\
+$p-value \approx 0.0384$ from t-distribution table or calculator.
+\\
+\\
+Since 0.0384 $<$ 0.10, reject $ H_0 $. There is convincing evidence that the average age is less than 32 months.
+\\
+\\
+(c) Interpret the p-value in context of the hypothesis test and the data.
+\\
+\\
+Answer:
+\\
+The p-value of 0.0384 means that if the true average age is 32 months, there is a 3.84\% chance of observing a sample mean of 30.69 months or lower or more extreme by random chance.
+\\
+\\
+(d) Calculate a 90\% confidence interval for the average age at which gifted children first count to 10
+successfully.
+\\
+\\
+Answer:
+\\
+90\% confidence interval: Critical $t (df=35, 90\%)  \approx 1.690.$
+\\
+\\
+Margin: $ 1.690 \times 0.718 \approx 1.213 $.
+\\
+\\
+Interval: $ 30.69 \pm 1.213 = (29.48, 31.90) $
+\\
+\\
+(e) Do your results from the hypothesis test and the confidence interval agree? Explain.
+\\
+\\
+Answer:
+\\
+Yes, they agree. The hypothesis test rejected $ H_0 $ (mu=32 is not plausible), and the CI is entirely below 32, confirming the average is less than 32.
+
+\newpage
+
+\section{Gifted Children, Part II }
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{mother.png}
+    \caption{ Mother's IQ).}
+    \label{fig:mother}
+\end{figure}
+
+(a) Perform a hypothesis test to evaluate if these data provide convincing evidence that the average IQ of mothers of gifted children is different than the average IQ for the population at large, which is 100. Use a significance level of 0.10.
+\\
+\\
+Answer:
+\\
+Hypotheses: $ H_0: \mu = 100 $, $ H_A: \mu \neq 100 $, $\alpha = 0.10$.
+\\
+\\
+Standard error: $ SE = \frac{6.5}{\sqrt{36}} \approx 1.083 $.
+\\
+\\
+Test statistic:
+\\
+$$t = \frac{118.2 - 100}{1.083} \approx 16.8 \quad (df = 35)$$
+\\
+\\
+$p-value \approx 0 $(extremely small, much less than 0.10). Reject $ H_0 $. 
+\\
+\\
+Convincing evidence that the average IQ is different from 100.
+\\
+\\
+(b) Calculate a 90\% confidence interval for the average IQ of mothers of gifted children.
+\\
+\\
+Answer:
+\\
+ 90\% confidence interval: $Critical t \approx 1.690.$
+\\
+\\
+Margin: $ 1.690 \times 1.083 \approx 1.830 $.
+\\
+\\
+Interval: $ 118.2 \pm 1.830 = (116.37, 120.03) $.
+\\
+\\
+(c) Do your results from the hypothesis test and the confidence interval agree? Explain
+\\
+\\
+Answer:
+\\
+Yes, they agree. The test rejected $ H_0 $ (mu=100 not plausible), and the CI is entirely above 100.
+
+\newpage
+
+\section{CLT}
+
+Define the term “sampling distribution” of the mean, and describe how the shape, center, and spread
+of the sampling distribution of the mean change as sample size increases.
+\\
+\\
+Answer:
+\\
+The "sampling distribution" of the mean is the distribution of all possible sample means from samples of size n drawn from the population.
+\\
+\\
+As sample size n increases:
+\\
+
+Shape: Becomes more normal (by Central Limit Theorem, regardless of population shape for large n).
+
+Center: Remains the same as the population mean $\mu$.
+
+Spread: Decreases, as the standard error $ SE = \frac{\sigma}{\sqrt{n}} $ gets smaller.
+\\
+\\
+
+\section{CFLBs}
+
+A manufacturer of compact fluorescent light bulbs advertises that the distribution of the lifespans
+of these light bulbs is nearly normal with a mean of 9,000 hours and a standard deviation of 1,000 hours.
+\\
+\\
+(a) What is the probability that a randomly chosen light bulb lasts more than 10,500 hours?
+\\
+\\
+Answer:
+\\
+$ z = \frac{10500 - 9000}{1000} = 1.5 $.
+\\
+\\
+$P(Z > 1.5) \approx 0.0668 $from standard normal table.
+\\
+\\
+(b) Describe the distribution of the mean lifespan of 15 light bulbs.
+\\
+\\Answer:
+\\
+The sampling distribution of the mean lifespan for n=15 is approximately normal with mean 9000 hours and standard error $ \frac{1000}{\sqrt{15}} \approx 258.2 $ hours.
+\\
+\\
+(c) What is the probability that the mean lifespan of 15 randomly chosen light bulbs is more than 10,500
+hours?
+\\
+\\
+Answer:
+\\
+$ z = \frac{10500 - 9000}{258.2} \approx 5.81 $.
+\\
+\\
+$P(Z > 5.81) \approx 0$ , extremely small.
+\\
+\\
+(d) Sketch the two distributions (population and sampling) on the same scale.
+\\
+\\
+Answer:
+\\
+The population distribution is normal with mean 9000, sd 1000, wider spread. The sampling distribution is normal with mean 9000, sd 258.2, narrower both on the same scale. 
+\\
+\\
+(e) Could you estimate the probabilities from parts (a) and (c) if the lifespans of light bulbs had a skewed
+distribution?
+\\
+\\
+Answer:
+\\
+No for (a), because probability for a single observation depends on the actual distribution if skewed. Yes for (c), but only if n is large enough for CLT to apply; for n=15, it might not be accurate if highly skewed.
+
+\section{Same Observation, Different Sample Size}
+Suppose you conduct a hypothesis test based on a sample
+where the sample size is n = 50, and arrive at a p-value of 0.08. You then refer back to your notes and
+discover that you made a careless mistake, the sample size should have been n = 500. Will your p-value
+increase, decrease, or stay the same? Explain.
+\\
+\\
+Answer:
+\\
+The p-value will decrease. With a larger sample size n=500 instead of 50, the standard error is smaller, making the test statistic larger in magnitude, which leads to a smaller p-value. The evidence against the null hypothesis becomes stronger with more data.
+
+\end{document}

@@ -1,0 +1,111 @@
+---
+title: "Disaster Impact and Economic Factors"
+author: "Bekithemba Nkomo and Chidochashe Makanga"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output: 
+  html_document:
+    toc: true
+    toc_depth: 2
+    theme: cosmo
+---
+
+# Project Proposal: Disaster Impact and Economic Predictors (DAV 5300)
+
+This proposal outlines a reproducible data analysis project using **Multiple Linear Regression** to investigate the combined influence of national economic status and disaster type on the human impact of natural hazards. This project directly addresses a key area of interest in humanitarian aid and development.
+
+---
+
+## 1. Study Overview and Data Acquisition
+
+The following points address the mandatory requirements for the project proposal.
+
+* **Research Question:** To what extent do the **economic standing of a country (measured by GDP per capita)** and the **classification of the natural hazard** predict the total **number of people affected** by a major disaster event globally?
+
+* **Cases and Sample Size:**
+    * **Cases:** Individual major disaster events (e.g., a specific flood, storm, or earthquake).
+    * **Expected Sample Size:** Based on EM-DAT reports, we anticipate approximately $\mathbf{7,700}$ unique events when filtering the global dataset from 2000 to the present day. Data cleaning for missing values (especially in economic damage) will slightly reduce this final sample size ($n$).
+    
+* **Method of Data Collection:** The project involves downloading two independent public datasets and merging them. The primary EM-DAT file will be joined with the World Bank GDP data using the country name (or ISO code) and the event year as unique keys.
+
+* **Type of Study:** This is a **purely Observational Study**. The variables (economic status, disaster type) are historical measurements and cannot be manipulated by the researcher.
+
+* **Data Source (Citation/Link):**
+    * **Disaster Data (Primary):** **EM-DAT (Emergency Events Database)**, CRED. Data contains event details, type, and affected numbers. \[https://public.emdat.be/\](https://public.emdat.be/)
+    
+    * **Economic Data (Secondary):** **World Bank DataBank**, World Development Indicators. Specifically, the indicator **`NY.GDP.PCAP.CD`** (GDP per capita, current US\$) will be used. \[https://data.worldbank.org/indicator/NY.GDP.PCAP.CD\](https://data.worldbank.org/indicator/NY.GDP.PCAP.CD)
+
+---
+
+## 2. Variables and Statistical Method
+
+This section defines the variables and the proposed statistical model.
+
+* **Response Variable:** **Total People Affected** by the disaster (Numerical, count data). Due to its highly skewed nature, the variable will be **log-transformed ($\log(\text{Affected})$)** prior to modeling to meet the linearity and normality assumptions of regression.
+
+* **Explanatory Variables:**
+    1.  **GDP Per Capita** (Numerical, continuous).
+    2.  **Disaster Type** (Categorical: e.g., Flood, Storm, Earthquake, Drought).
+    3.  **Total Estimated Damage** in US Dollars (Numerical, continuous).
+    
+* **Statistical Method:** **Multiple Linear Regression**. This model is chosen because it allows us to isolate the effect of each explanatory variable on the response, while controlling for the others.
+
+    $$\log(\text{Affected}) = \beta_0 + \beta_1(\text{GDP Per Capita}) + \beta_2(\text{Disaster Type}) + \beta_3(\text{Damage}) + \epsilon$$
+
+---
+
+## 3. Relevant Summary Statistics (Planned Execution)
+
+The following R code block outlines the essential steps for data preparation and the initial summary statistics that will be generated for the final report. The code below simulates the expected output structure, demonstrating proficiency in R and the planned statistical approach.
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message=FALSE, warning=FALSE)
+library(tidyverse)
+library(dplyr)
+library(readr)
+library(readxl)
+library(ggplot2)
+library(here)
+```
+
+```{r illustration}
+# 1. Planned Data Loading (Actual files will be downloaded from sources)
+disaster_data <- read_excel("emdat_disasters_2000_2024.xlsx")
+gdp_data <- read_csv("wdi_gdp_per_capita.csv", skip = 4) # WDI files often have a header to skip
+
+# 2. Simulate Merged Data Structure for Proposal Output
+set.seed(2025)
+merged_data_simulated <- tibble(
+  People_Affected = round(rlnorm(500, meanlog = 10, sdlog = 2)),
+  GDP_Per_Capita = round(rnorm(500, mean = 20000, sd = 18000), 2),
+  Disaster_Type = sample(c("Flood", "Storm", "Drought", "Earthquake"), 500, replace = TRUE, prob = c(0.4, 0.3, 0.2, 0.1)),
+  People_Affected_Log = log(People_Affected)
+)
+# Filter out non-finite log values
+merged_data_simulated <- merged_data_simulated %>% filter(is.finite(People_Affected_Log))
+
+
+# 3. Summary of Response Variable (Log People Affected)
+cat("\n--- Descriptive Summary of Response Variable: Log(Total People Affected) ---\n")
+summary(merged_data_simulated$People_Affected_Log)
+
+# 4. Summary of Primary Numerical Explanatory Variable (GDP)
+cat("\n--- Descriptive Summary of Explanatory Variable: GDP Per Capita (Current USD) ---\n")
+summary(merged_data_simulated$GDP_Per_Capita)
+
+# 5. Exploratory Visualization: Response vs. Categorical Explanatory
+# Boxplot to check for differing means and variance across disaster types
+plot_placeholder <- ggplot(merged_data_simulated, aes(x = Disaster_Type, y = People_Affected_Log, fill = Disaster_Type)) +
+  geom_boxplot(alpha = 0.7) +
+  labs(
+    title = "Log(Affected People) Distribution by Major Disaster Type (Simulated)",
+    x = "Disaster Type",
+    y = "Log(Total People Affected)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+print(plot_placeholder)
+```
+
+

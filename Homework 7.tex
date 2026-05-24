@@ -1,0 +1,394 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{geometry}
+\usepackage{float} 
+\usepackage{array} 
+
+\title{DAV5300 - Computational Math and Statistics\\ Homework 7: Inference for Numerical Data }
+\author{Bekithemba Nkomo}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Working Backwards, Part II}
+
+A 90\% confidence interval for a population mean is (65, 77). The population distribution is approximately normal and the population standard deviation is unknown. This confidence interval is based on a simple random sample of 25 observations. Calculate the sample mean, the margin of error, and the sample standard deviation.
+\\
+\\
+Answer:
+\\
+A 90\% confidence interval for the population mean is $(65, 77)$. The population distribution is approximately normal, the population standard deviation is unknown, and the interval is based on a simple random sample of $n=25$ observations.
+\\
+
+The sample mean $\bar{x}$ is the midpoint of the confidence interval:
+\[
+\bar{x} = \frac{65 + 77}{2} = 71.
+\]
+
+The margin of error $E$ is half the width of the interval:
+\[
+E = \frac{77 - 65}{2} = 6.
+\]
+
+For a $t$-confidence interval,
+\[
+E = t^* \cdot \frac{s}{\sqrt{n}},
+\]
+
+where $t^*$ is the critical $t$-value for 90\% confidence with $df = n-1 = 24$. The $t^* = 1.711$.
+\\
+
+Solving for the sample standard deviation $s$:
+\[
+6 = 1.711 \cdot \frac{s}{\sqrt{25}} \implies 6 = 1.711 \cdot \frac{s}{5} \implies \frac{s}{5} = \frac{6}{1.711} \approx 3.507 \implies s \approx 3.507 \times 5 = 17.535.
+\]
+\\
+Thus, the sample mean is 71, the margin of error is 6, and the sample standard deviation is approximately 17.54.
+
+\newpage
+
+
+\section{SAT Scores}
+SAT scores of students at an Ivy League college are distributed with a standard deviation of 250 points. Two statistics students, Raina and Luke, want to estimate the average SAT score of students at this college as part of a class project. They want their margin of error to be no more than 25 points.
+\\
+\\
+(a) Raina wants to use a 90\% confidence interval. How large a sample should she collect?
+\\
+\\
+Answer:
+\\
+SAT scores have $\sigma = 250$. Desired margin of error $E \leq 25$.
+\\
+
+Raina: 90\% Confidence Interval
+\\
+
+For a $z$-interval (known $\sigma$),
+\[
+n = \left( \frac{z^* \sigma}{E} \right)^2,
+\]
+
+where $z^* = 1.645$ for 90\% confidence.
+
+\[
+n = \left( \frac{1.645 \times 250}{25} \right)^2 = (16.45)^2 \approx 270.60.
+\]
+Round up to $n = 271$.
+\\
+\\
+(b) Luke wants to use a 99\% confidence interval. Without calculating the actual sample size, determine whether his sample should be larger or smaller than Raina’s, and explain your reasoning.
+\\
+\\
+Answer:
+\\
+
+Luke: 99\% Confidence Interval
+\\
+
+Luke uses 99\% confidence, which requires a larger $z^* = 2.576 > 1.645$. 
+\\ 
+\\
+Since $n$ increases with $z^*$, Luke's sample should be \textbf{larger} than Raina's to achieve the same margin of error.
+\\
+\\
+(c) Calculate the minimum required sample size for Luke.
+\\
+\\
+Answer:
+\\
+
+Minimum sample size (n)  for Luke:
+\\
+\[
+n = \left( \frac{2.576 \times 250}{25} \right)^2 = (25.76)^2 \approx 663.78.
+\]
+
+Round up to $n = 664$.
+
+\newpage
+
+\section{High School and Beyond, Part I}
+The National Center of Education Statistics conducted a survey of high school seniors, collecting test data on reading, writing, and several other subjects. Here we examine a simple random sample of 200 students from this survey. Side-by-side box plots of reading and writing scores as well as a histogram of the differences in scores are shown below.
+\\
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{hsb.png}
+    \caption{ Reading and writing scores.}
+    \label{hsb:coffee}
+\end{figure}
+
+(a) Is there a clear difference in the average reading and writing scores?
+\\
+\\
+Answer:
+\\
+\\
+From the side-by-side box plots, the median reading score is slightly lower than the writing median (around 50 vs. 52). The distributions overlap substantially, but writing appears slightly higher on average.
+\\
+\\
+(b) Are the reading and writing scores of each student independent of each other?
+\\
+\\
+Answer:
+\\
+\\
+No, the reading and writing scores are not independent; they are from the same students (paired data).
+\\
+\\
+(c) Create hypotheses appropriate for the following research question: is there an evident difference in the
+average scores of students in the reading and writing exam?
+\\
+\\
+Answer:
+\\
+\\
+Research question: Is there an evident difference in the average scores of students in the reading and writing exams?
+\\
+
+Let $\mu_d = \mu_{\text{read}} - \mu_{\text{write}}$ be the population mean difference.
+
+\[
+H_0: \mu_d = 0 \quad (H_a: \mu_d \neq 0).
+\]
+\\
+(d) Check the conditions required to complete this test.
+\\
+\\
+Answer:
+\\
+
+This is a paired $t$-test on the differences.
+
+\begin{itemize}
+    \item \textbf{Random}: The data come from a simple random sample of 200 students.
+    \item \textbf{Normal}: The histogram of differences is approximately normal, roughly symmetric and bell-shaped.
+    \item \textbf{Independent}: Differences within students are independent, random sample.
+\end{itemize}
+
+All conditions are satisfied.
+\\
+\\
+(e) The average observed difference in scores is xâread write = - 0.545, and the standard deviation of the differences is 8.887 points. Do these data provide convincing evidence of a difference between the average scores on the two exams?
+\\
+\\
+Answer:
+\\
+\\
+ Hypothesis Test
+ \\
+
+Observed: $\bar{x}_d = -0.545$, $s_d = 8.887$, $n=200$.
+\\
+
+Test statistic:
+\[
+t = \frac{\bar{x}_d - 0}{s_d / \sqrt{n}} = \frac{-0.545}{8.887 / \sqrt{200}} \approx \frac{-0.545}{0.628} \approx -0.867.
+\]
+
+Degrees of freedom: $df = 199$.
+\\
+
+p-value (two-tailed): $2 \times P(T < -0.867) \approx 0.387$.
+\\
+\\
+Since $p = 0.387 > 0.05$, we fail to reject $H_0$. These data do \textbf{not} provide convincing evidence of a difference between the average scores on the two exams.
+\\
+\\
+(f) What type of error might we have made? Explain what the error means in the context of the application.
+\\
+\\
+Answer:
+\\
+\\
+We failed to reject $H_0$, so we might have made  a \textbf{Type II error}, concluding there is no difference in average scores when there actually is a difference.
+\\
+\\
+(g) Based on the results of this hypothesis test, would you expect a confidence interval for the average difference between the reading and writing scores to include 0? Explain your reasoning.
+\\
+\\
+Answer:
+\\
+\\
+Yes, since the test does not provide evidence against $H_0: \mu_d = 0$ (p-value $> 0.05$), we would expect a confidence interval for $\mu_d$ to include 0.
+
+\newpage
+
+\section{Fuel Efficiency of Manual and Automatic Cars, Part II}
+The table provides summary statistics on highway fuel economy of cars manufactured in 2012. Use these statistics to calculate a 98\% confidence interval for the difference between average highway mileage of manual and automatic cars, and interpret this interval in the context of the data.
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{mpg.png}
+    \caption{ MPG.}
+    \label{mpg:Hwy}
+\end{figure}
+
+
+Answer:
+\\
+
+Summary statistics:
+\\
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & Automatic & Manual \\
+\midrule
+Mean & 22.92 & 27.88 \\
+SD & 5.29 & 5.01 \\
+$n$ & 26 & 26 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+98\% CI for $\mu_{\text{manual}} - \mu_{\text{auto}}$.
+\\
+
+Difference in means: $\bar{x}_M - \bar{x}_A = 27.88 - 22.92 = 4.96$.
+\\
+
+Standard error:
+\[
+SE = \sqrt{\frac{5.29^2}{26} + \frac{5.01^2}{26}} \approx \sqrt{2.042} \approx 1.429.
+\]
+
+$t^*$ for 98\% confidence, $df = 50$ (conservative): $t^* \approx 2.403$.
+\\
+
+Margin of error: $E = 2.403 \times 1.429 \approx 3.434$.
+\\
+
+CI: $4.96 \pm 3.434 = (1.53, 8.39)$.
+\\
+\\
+We are 98\% confident that the true difference in average highway mileage (manual minus automatic) is between 1.53 and 8.39 MPG. Manual cars have higher average highway fuel efficiency by this amount.
+
+\newpage
+
+
+\section{Email Outreach Efforts}
+
+A medical research group is recruiting people to complete short surveys about their medical history. For example, one survey asks for information on a person’s family history in regards to cancer. Another survey asks about what topics were discussed during the person’s last visit to a hospital. So far, as people sign up, they complete an average of just 4 surveys, and the standard deviation of the number of surveys is about 2.2. The research group wants to try a new interface that they think will encourage new enrollees to complete more surveys, where they will randomize each enrollee to either get the new interface or the current interface. How many new enrollees do they need for each interface to detect an effect size of 0.5 surveys per enrollee, if the desired power level is 80\%?
+\\
+\\
+Answer:
+\\
+\\
+Current: $\mu = 4$, $\sigma = 2.2$. Detect $\delta = 0.5$ (effect size of 0.5 surveys), power = 80\%, two independent groups (equal $n$), $\alpha = 0.05$ (two-sided).
+\\
+
+Cohen's $d = \delta / \sigma = 0.5 / 2.2 \approx 0.227$.
+\\
+
+Sample size per group (two-sample $t$-test power calculation): $n \approx 305$.
+\\
+
+They need 305 new enrollees per interface.
+
+\newpage
+
+\section{Work Hours and Education}
+The General Social Survey collects data on demographics, education, and work, among many other characteristics of US residents.47 Using ANOVA, we can consider educational attainment levels for all 1,172 respondents at once. Below are the distributions of hours worked by educational attainment and relevant summary statistics that will be helpful in carrying out this analysis.
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{ea.png}
+    \caption{ Educational Attainment.}
+    \label{EA: Educational Attainment}
+\end{figure}
+
+Summary statistics:
+\\
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+Educational Attainment & Less than HS & HS & Jr Coll & Bachelor's & Graduate & Total \\
+\midrule
+Mean & 38.67 & 39.6 & 41.39 & 42.55 & 40.85 & 40.45 \\
+SD & 15.81 & 14.97 & 18.1 & 13.62 & 15.51 & 15.17 \\
+$n$ & 121 & 546 & 97 & 253 & 155 & 1172 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(a) Write hypotheses for evaluating whether the average number of hours worked varies across the five
+groups.
+\\
+\\
+Answer:
+\\
+
+$H_0$: $\mu_{\text{LTHS}} = \mu_{\text{HS}} = \mu_{\text{JC}} = \mu_{\text{B}} = \mu_{\text{G}}$ (average hours worked is the same across all groups).
+\\
+
+$H_a$: At least one group mean differs.
+\\
+\\
+(b) Check conditions and describe any assumptions you must make to proceed with the test.
+\\
+\\
+Answer:
+\\
+
+\begin{itemize}
+    \item \textbf{Independent groups}: Assume the sample is a random sample of US residents, so groups are independent.
+    \item \textbf{Normality}: Sample sizes are large ($n_i \geq 97$), so by CLT, sampling distribution of means is approximately normal.
+    \item \textbf{Equal variances}: Sample SDs are similar (13.62 to 18.1), so assumption holds reasonably.
+\end{itemize}
+
+We proceed with these assumptions.
+\\
+\\
+(c) Below is part of the output associated with this test. Fill in the empty cells.
+\\
+\\
+Answer:
+\\
+$k=5$ groups, total $N=1172$.
+\\
+- Df for degree of freedom: $k-1 = 4$.
+\\
+- Df for residuals: $N - k = 1167$.
+\\
+- Df for total: $N - 1 = 1171$.
+\\
+- Mean Sq for degree: 501.54, so Sum Sq for degree: $4 \times 501.54 = 2006.16$.
+\\
+- Mean Sq for residuals: $267{,}382 / 1167 \approx 229.13$.
+\\
+- F-value: $501.54 / 229.13 \approx 2.189$.
+\\
+- Sum Sq for total: $2006.16 + 267{,}382 = 269{,}388.16$.
+\\
+\\
+Filled table:
+\\
+\begin{center}
+\begin{tabular}{lccccr}
+\toprule
+ & Df & Sum Sq & Mean Sq & F-value & Pr($>$F) \\
+\midrule
+Degree & 4 & 2006.16 & 501.54 & 2.189 & 0.0682 \\
+Residuals & 1167 & 267{,}382 & 229.13 &  &  \\
+Total & 1171 & 269{,}388.16 &  &  &  \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(d) What is the conclusion of the test?
+\\
+\\
+Answer:
+\\
+\\
+The p-value is 0.0682, which is greater than $\alpha=0.05$. We fail to reject $H_0$. There is not sufficient evidence to conclude that the average number of hours worked per week varies across educational attainment levels.
+
+\end{document}

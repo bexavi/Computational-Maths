@@ -1,0 +1,97 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{geometry}
+\usepackage{float} 
+
+\geometry{a4paper, margin=1in}
+
+% Author information
+\title{DAV5300 - Computational Math and Statistics}
+\author{Bekithemba Nkomo}
+\date{}
+
+\begin{document}
+
+\maketitle
+\section*{Homework 2 - Summarizing Data}
+
+\subsection*{Statistics scores}
+The distribution shows a slight right skew with most scores in the 70s and 80s, and an outlier at 57.
+
+% The [H] option forces the figure to be placed "Here"
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{boxplot.pdf}
+    \caption{ The box spans Q1 at 72.5 to Q3 at 82.5, with median at 78.5. Left whisker to 66, right to 94, and outlier at 57.}
+    \label{fig:boxplot}
+\end{figure}
+
+\subsection*{Mix-and-match}
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.8\textwidth]{mnm.png}
+    \label{fig:mnm}
+\end{figure}
+\begin{enumerate}
+    \item[(a)] Histogram (a): The distribution is symmetric and unimodal, with a peak around 70. The bars are evenly distributed from approximately 50 to 100, showing a moderate spread. Matches box plot (3), which is symmetric with a median near 70, a moderate IQR, and whiskers extending to around 50 and 100.
+    \item[(b)] Histogram (b): The distribution is symmetric and unimodal, with a peak around 50. The bars are evenly distributed from 0 to 100, indicating a wide spread. Matches box plot (2), which is symmetric with a median near 50, a wide IQR, and whiskers extending from 0 to 100.
+    \item[(c)] Histogram (c): The distribution is right-skewed and unimodal, with a peak near 0. The bars are concentrated at lower values (0 to 2), with a long tail extending to 6, indicating a few higher values. Matches box plot (1), which has a compact box shifted toward lower values (median near 0), a right whisker to 6, and potential outliers reflecting the right tail.
+\end{enumerate}
+
+\subsection*{Distributions and appropriate statistics, Part II}
+\begin{enumerate}
+    \item[(a)] Housing prices in a country where 25\% of the houses cost below \$350,000, 50\% of the houses cost below \$450,000, 75\% of the houses cost below \$1,000,000 and there are a meaningful number of houses that cost more than \$6,000,000. \\
+    - The distribution is right-skewed. The presence of a significant number of houses costing over \$6,000,000 creates a long right tail, pulling the distribution away from symmetry. \\
+    - The median is better because it is less affected by the extreme high prices in the right tail. \\
+    - The interquartile range is more appropriate as it focuses on the middle 50\% of the data, ignoring the extreme high values that skew the distribution.
+    
+    \item[(b)] Housing prices in a country where 25\% of the houses cost below \$300,000, 50\% of the houses cost below \$600,000, 75\% of the houses cost below \$900,000 and very few houses that cost more than \$1,200,000. \\
+    - The distribution is symmetric. The quartiles are evenly spaced i.e. \$300,000 to \$600,000 to \$900,000, and the lack of extreme values suggests a balanced distribution. \\
+    - The mean is suitable since the distribution is symmetric, and it reflects the center of the data accurately. \\
+    - The standard deviation is appropriate as it measures the spread across the entire symmetric distribution.
+    
+    \item[(c)] Number of alcoholic drinks consumed by college students in a given week. Assume that most of these students don’t drink since they are under 21 years old, and only a few drink excessively. \\
+    - The distribution is right-skewed. Most students consume 0 or few drinks, with a small number of excessive drinkers creating a long right tail. \\
+    - The median is better as it represents the typical value (likely 0) without being skewed by the few high values. \\
+    - The IQR is more appropriate as it focuses on the middle range of data, excluding the extreme values from excessive drinkers.
+    
+    \item[(d)] Annual salaries of the employees at a Fortune 500 company where only a few high level executives earn much higher salaries than all other employees. \\
+    - The distribution is right-skewed. Most salaries are moderate, with a few executives earning significantly more, creating a long right tail. \\
+    - The median is better as it reflects the typical salary of most employees, unaffected by the high executive salaries. \\
+    - The IQR is more suitable as it measures variability within the middle 50\% of salaries, ignoring the extreme high values.
+\end{enumerate}
+
+\subsection*{Heart transplants}
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.9\textwidth]{hearts.png}
+    \label{fig:hearts}
+\end{figure}
+\begin{enumerate}
+    \item[(a)] No, survival is not independent of whether the patient got a transplant. In the mosaic plot, the alive section is much bigger for the treatment group i.e. those who got a transplant compared to the control group i.e. those who did not. This shows that more people who got a transplant are alive, while almost all in the control group are dead. If survival were independent, the "alive" and "dead" sections would look similar for both groups, but they don’t, so the transplant seems to affect survival.
+
+    \item[(b)] The box plots suggest that the heart transplant treatment is effective. The treatment group has a higher median survival time of around 300 days and some patients lived up to 1,500 days, while the control group has a lower median of around 50 days and a maximum of about 500 days. The treatment box is shifted higher and wider, meaning patients who got the transplant generally lived longer, which shows the treatment helps.
+
+    \item[(c)] For the treatment group, 45 out of 69 patients died, so the proportion is 45 ÷ 69 $\approx$ 0.652 or 65.2\%. For the control group, 30 out of 34 patients died, so the proportion is 30 ÷ 34 $\approx$ 0.882 or 88.2\%.
+
+    \item[(d)] One approach for investigating whether or not the treatment is effective is to use a randomization technique.
+    \begin{enumerate}
+        \item[i.] The claims are: the null hypothesis says the transplant has no effect on survival i.e. survival is the same whether they got a transplant or not, and the alternative hypothesis says the transplant does help survival i.e. patients with transplants live longer.
+
+        \item[ii.] We write alive on 28 cards representing patients who were alive at the end of the study, and dead on 75 cards representing patients who were not. Then, we shuffle these cards and split them into two groups: one group of size 69 representing treatment, and another group of size 34 representing control. We calculate the difference between the proportion of dead cards in the treatment and control groups i.e. treatment - control and record this value. We repeat this 100 times to build a distribution centered at 0. Lastly, we calculate the fraction of simulations where the simulated differences in proportions are less than or equal to the observed difference. If this fraction is low, we conclude that it is unlikely to have observed such an outcome by chance and that the null hypothesis should be rejected in favor of the alternative.
+
+        \item[iii.] The simulation results suggest the transplant program is effective. The histogram is centered at 0, but the observed difference which is around -0.23 is far to the left, and only a few simulations are as low or lower than that. Since less than 5\% of the simulations are that extreme, it’s unlikely this happened by chance if the null hypothesis were true. This means the transplant likely helps patients live longer, supporting the alternative hypothesis.
+
+\begin{figure}[H] % <-- 2. ADD THE [H] PLACEMENT SPECIFIER
+    \centering
+    \includegraphics[width=0.8\textwidth]{sim.png}
+    \label{fig:sim}
+\end{figure}
+    \end{enumerate}
+\end{enumerate}
+
+\end{document}

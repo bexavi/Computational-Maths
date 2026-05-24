@@ -1,0 +1,27 @@
+{
+    "id": "A41503A0",
+    "path": "~/Dropbox (Personal)/School/Teaching/DATA606/inst/labs/Lab3/Lab3_probability.Rmd",
+    "project_path": "Lab3_probability.Rmd",
+    "type": "r_markdown",
+    "hash": "2726238529",
+    "contents": "",
+    "dirty": false,
+    "created": 1645464910388.0,
+    "source_on_save": false,
+    "relative_order": 1,
+    "properties": {
+        "chunk_output_type": "console",
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "68,15",
+        "scrollLine": "53"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1645464964,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1645464964444,
+    "read_only": false,
+    "read_only_alternatives": []
+}
